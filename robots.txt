@@ -1,4 +1,4 @@
 User-agent: *
 Disallow:
 Allow: /
-Sitemap: https://truplayer48-netizen.github.io/rem-stir-master/sitemap.xml
+Sitemap: https://rem-stir-master.github.io/sitemap.xml
