@@ -11,3 +11,6 @@ Edit or delete lines freely; every new task starts by reading this file.
 - QA gate: `node qa-check.mjs` must print `QA_PASS` before finishing (AGENTS.md rule).
 - `qa-check.mjs` does not exist in the workspace despite being referenced in `lessons.md`; the QA gate cannot be run, so verify generated HTML/sitemap manually after `node generate_site.cjs`.
 - Editing `index.html` directly is overwritten on the next `node generate_site.cjs` run — all template changes must go into `buildHero`/`buildPage` in `generate_site.cjs`.
+- GitHub Pages serves `origin/main` directly (no `_config.yml`/Jekyll); live updates propagate with a short delay after push.
+- ServiceLead form submission must be `GET /form/101/<formId>/html` via XHR — a `fetch POST no-cors` to `/form/101/<formId>/` (no `/html`) is wrong and must be fixed in both `index.html` and `generate_site.cjs`.
+- `node generate_site.cjs` rewrites all pages idempotently, so any template change produces a ~500-file diff and overwrites direct `index.html` edits.
