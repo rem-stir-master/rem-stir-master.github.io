@@ -477,6 +477,8 @@ function esc(s) {
 const offerContent = {
   'washing-machines': {
     chips: ['Не сливает воду', 'Не греет воду', 'Шумит / вибрирует', 'Ошибка на экране', 'Течёт вода'],
+    icons: ['💧', '🌡', '⚙️', '⚠️', '🌊'],
+    brands: ['Bosch', 'Samsung', 'LG', 'Indesit', 'Ariston', 'Electrolux', 'Atlant', 'Candy', 'Beko', 'Miele'],
     prices: [
       ['Диагностика поломки (0 ₽ при ремонте)', '15 мин', '500 ₽'],
       ['Замена сливной помпы (насоса)', '20-30 мин', 'от 900 ₽'],
@@ -494,6 +496,8 @@ const offerContent = {
   },
   'household-appliances': {
     chips: ['Не холодит холодильник', 'Не сливает посудомойка', 'Не греет духовой шкаф', 'Не включается варочная панель', 'Шум / течь'],
+    icons: ['❄️', '🍽', '🔥', '🍳', '⚡'],
+    brands: ['Bosch', 'Samsung', 'LG', 'Atlant', 'Beko', 'Electrolux', 'Ariston', 'Indesit', 'Candy', 'Miele'],
     prices: [
       ['Диагностика (0 ₽ при ремонте)', '15 мин', '500 ₽'],
       ['Замена компрессора холодильника', '2-3 часа', 'от 3500 ₽'],
@@ -511,6 +515,8 @@ const offerContent = {
   },
   electrician: {
     chips: ['Не работает розетка', 'Выбивает автомат / УЗО', 'Нет света в квартире', 'Нужна проводка', 'Сборка щитка'],
+    icons: ['🔌', '⚡', '💡', '🏠', '🔧'],
+    brands: ['ABB', 'Schneider Electric', 'Legrand', 'IEK', 'DEKraft'],
     prices: [
       ['Выезд электрика + диагностика', '15-30 мин', 'от 500 ₽'],
       ['Замена розетки или выключателя', '20-30 мин', 'от 400 ₽'],
@@ -528,6 +534,8 @@ const offerContent = {
   },
   handyman: {
     chips: ['Течёт сантехника', 'Не закрывается замок', 'Собрать / повесить мебель', 'Установить технику', 'Мелкий ремонт'],
+    icons: ['🚰', '🔒', '🪑', '📺', '🔧'],
+    brands: ['Grohe', 'Hansgrohe', 'Roca', 'Ideal Standard', 'Villeroy & Boch'],
     prices: [
       ['Выезд мастера на час', '60 мин', 'от 800 ₽'],
       ['Устранение течи смесителя / подтеканья', '20-40 мин', 'от 700 ₽'],
@@ -621,7 +629,7 @@ const commonStyle = `
 
     .hero { padding: 40px 0; }
     .hero-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 40px; align-items: start; }
-    @media(max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } .header-info { display: none; } }
+    @media(max-width: 960px) { .hero-grid { grid-template-columns: 1fr; } .header-info { display: none; } }
 
     .badge-master { display: inline-flex; align-items: center; gap: 6px; background: #EFF6FF; border: 1px solid #BFDBFE; color: var(--primary); padding: 6px 12px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; margin-bottom: 20px; }
     h1 { font-size: 2.5rem; line-height: 1.2; font-weight: 800; color: var(--text); margin-bottom: 20px; letter-spacing: -1px; }
@@ -804,6 +812,17 @@ const brandsGridHtml = `
         </div>
 `;
 
+function buildBrandsGridHtml(brands) {
+  const body = brands
+    .map((b) => `            <div class="brand-card">${esc(b)}</div>`)
+    .join('\n');
+  return `
+        <div class="brands-grid">
+${body}
+        </div>
+`;
+}
+
 const faqHtml = `
         <div class="faq-container">
             <div class="faq-item">
@@ -862,11 +881,18 @@ function buildHero(h1Text, opts = {}) {
     })
     .join('\n');
 
-  const chipsHtml = activeCategory.chips
-    .map((c, i) => `                            <div class="chip" onclick="selectProblem('${esc(c)}')">${activeCategory.icons[i] || '🔧'} ${esc(c)}</div>`)
+  // Чипсы всех категорий: каждая в своей панели data-category; показана только активная
+  const allChipsHtml = categories
+    .map((c) => {
+      const show = c.key === activeKey ? '' : ' style="display:none;"';
+      const chips = c.chips
+        .map((ch, i) => `                                <div class="chip" onclick="selectProblem('${esc(ch)}')">${c.icons[i] || '🔧'} ${esc(ch)}</div>`)
+        .join('\n');
+      return `                        <div class="quiz-chips" id="quiz-chips-${esc(c.key)}" data-category="${esc(c.key)}"${show}>\n${chips}\n                        </div>`;
+    })
     .join('\n');
 
-  const selectOptions = (opts.formSelect || ['Стиральная машина', 'Посудомоечная машина'])
+  const selectOptions = (opts.formSelect || activeCategory.formSelect || ['Стиральная машина', 'Посудомоечная машина'])
     .map((o) => `                                <option>${esc(o)}</option>`)
     .join('\n');
   return `
@@ -898,9 +924,7 @@ function buildHero(h1Text, opts = {}) {
                         <div class="category-tabs">
 ${tabsHtml}
                         </div>
-                        <div class="quiz-chips" id="quiz-chips">
-${chipsHtml}
-                        </div>
+${allChipsHtml}
                     </div>
                 </div>
 
@@ -973,8 +997,30 @@ ${chipsHtml}
             anchor.insertBefore(ph, fb ? fb.nextSibling : null);
         }
         loadForm(formId, containerId);
+
+        // ---- Активная вкладка ----
         document.querySelectorAll('.category-tab').forEach(function(t) { t.classList.remove('active'); });
         if (cat) cat.classList.add('active');
+
+        // ---- Чипсы: показать панель активной категории, скрыть остальные ----
+        document.querySelectorAll('.quiz-chips').forEach(function(panel) {
+            panel.style.display = (panel.getAttribute('data-category') === key) ? '' : 'none';
+        });
+
+        // ---- Контент (прайс, бренды, FAQ): показать панель активной категории ----
+        document.querySelectorAll('.content-panel').forEach(function(panel) {
+            panel.style.display = (panel.getAttribute('data-category') === key) ? '' : 'none';
+        });
+
+        // ---- Резервная форма: обновить категорию в тексте ----
+        var fbNotice = document.querySelector('#dv-fallback-form .selected-notice');
+        if (fbNotice) {
+            var city = '';
+            var m = document.title.match(/в ([А-ЯЁа-яё\s-]+) на дому/);
+            if (m) city = m[1];
+            fbNotice.textContent = 'Форма категории «' + key + ' · ' + city + '» пока подключается.';
+        }
+
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 })();
@@ -1118,6 +1164,23 @@ function buildFooter(linkPrefix, seoLinksHtml, ctx = {}) {
 }
 
 function buildPage({ title, description, h1, canonical, homeHref, linkPrefix, seoLinksHtml, ctx = {}, chips, formSelect, pricesHtml, brandsHtml, faqHtml2 }) {
+  const activeCategory = ctx.category || 'washing-machines';
+  // Прайс / бренды / FAQ для каждой категории: показана только панель активной категории
+  const contentPanelsHtml = Object.entries(offerContent)
+    .map(([key, content]) => {
+      const isActive = key === activeCategory;
+      const style = isActive ? '' : ' style="display:none;"';
+      const brandsBlock = content.brands ? buildBrandsGridHtml(content.brands) : '';
+      return `
+        <div class="content-panel" data-category="${esc(key)}"${style}>
+            <h2 class="section-title">Прозрачный прайс-лист на популярные работы</h2>
+            ${content.prices ? buildPricesTableHtml(content.prices) : (pricesHtml || pricesTableHtml)}
+            ${brandsBlock ? `\n        <h2 class="section-title">Ремонтируем все популярные марки</h2>\n${brandsBlock}\n` : ''}
+            <h2 class="section-title">Частые вопросы (FAQ)</h2>
+            ${content.faq ? buildFaqHtml(content.faq) : (faqHtml2 || faqHtml)}
+        </div>`;
+    })
+    .join('\n');
   return `<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -1151,11 +1214,7 @@ ${buildHero(h1, {
 })}
 
     <div class="container">
-        <h2 class="section-title">Прозрачный прайс-лист на популярные работы</h2>
-${pricesHtml || pricesTableHtml}
-${brandsHtml !== null ? `\n        <h2 class="section-title">Ремонтируем все популярные марки</h2>\n${brandsHtml || brandsGridHtml}\n` : ''}
-        <h2 class="section-title">Частые вопросы (FAQ)</h2>
-${faqHtml2 || faqHtml}
+${contentPanelsHtml}
     </div>
 
 ${buildFooter(linkPrefix, seoLinksHtml, ctx)}

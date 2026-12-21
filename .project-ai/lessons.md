@@ -14,3 +14,6 @@ Edit or delete lines freely; every new task starts by reading this file.
 - GitHub Pages serves `origin/main` directly (no `_config.yml`/Jekyll); live updates propagate with a short delay after push.
 - ServiceLead form submission must be `GET /form/101/<formId>/html` via XHR — a `fetch POST no-cors` to `/form/101/<formId>/` (no `/html`) is wrong and must be fixed in both `index.html` and `generate_site.cjs`.
 - `node generate_site.cjs` rewrites all pages idempotently, so any template change produces a ~500-file diff and overwrites direct `index.html` edits.
+- ServiceLead widget CSS lives in `commonStyle` in `generate_site.cjs` and must be mirrored in `index.html`'s `<style>`, since the generator regenerates `index.html` on every run.
+- Override lk.newapi.ru widget styles via `#formAnchor [id^="sltop_form_placeholder_"]` selectors with `!important` (fixes black background and merged text).
+- `node generate_site.cjs` is idempotent and rewrites ~500 pages; all template/CSS changes belong in the generator, never in generated HTML directly.
