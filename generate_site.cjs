@@ -138,6 +138,28 @@ const cities = [
   ['remont-stiralnyh-mashin-ruza', 'Руза'],
   ['remont-stiralnyh-mashin-taldom', 'Талдом'],
   ['remont-stiralnyh-mashin-dubovka', 'Дубовка'],
+  // Ещё города РФ (крупные города, отсутствовавшие ранее)
+  ['remont-stiralnyh-mashin-nizhniy-tagil', 'Нижний Тагил'],
+  ['remont-stiralnyh-mashin-pervouralsk', 'Первоуральск'],
+  ['remont-stiralnyh-mashin-serov', 'Серов'],
+  ['remont-stiralnyh-mashin-asbest', 'Асбест'],
+  ['remont-stiralnyh-mashin-novomoskovsk', 'Новомосковск'],
+  ['remont-stiralnyh-mashin-uzlovaya', 'Узловая'],
+  ['remont-stiralnyh-mashin-novotroitsk', 'Новотроицк'],
+  ['remont-stiralnyh-mashin-or-sk', 'Орск'],
+  ['remont-stiralnyh-mashin-gubkin', 'Губкин'],
+  ['remont-stiralnyh-mashin-staryiy-oskol', 'Старый Оскол'],
+  ['remont-stiralnyh-mashin-bryansk', 'Брянск'],
+  ['remont-stiralnyh-mashin-belgorod', 'Белгород'],
+  ['remont-stiralnyh-mashin-armavir', 'Армавир'],
+  ['remont-stiralnyh-mashin-novorossiysk', 'Новороссийск'],
+  ['remont-stiralnyh-mashin-anapa', 'Анапа'],
+  ['remont-stiralnyh-mashin-volzhskiy', 'Волжский'],
+  ['remont-stiralnyh-mashin-engels', 'Энгельс'],
+  ['remont-stiralnyh-mashin-zhigulevsk', 'Жигулёвск'],
+  ['remont-stiralnyh-mashin-tchaikovsky', 'Чайковский'],
+  ['remont-stiralnyh-mashin-berdsk', 'Бердск'],
+  ['remont-stiralnyh-mashin-velikiy-ustyug', 'Великий Устюг'],
 ];
 
 // Поломки и коды ошибок: [slug, заголовок]. Старые слаги сохранены.
@@ -217,6 +239,30 @@ const faults = [
   ['beko-migaet-podsvetka', 'Beko не включается и мигает подсветкой'],
   ['bosch-ne-slvivaet-vodu', 'Стиральная машина Bosch не сливает воду'],
   ['electrolux-sluchaynaya-stirka', 'Стиральная машина Electrolux запустила случайную стирку'],
+];
+
+// Брендовые страницы (регион зашит в заголовок): [slug, бренд, город].
+// Все слаги проверены на отсутствие конфликтов с существующими файлами pages/.
+const brands = [
+  ['bosch-remont-moskva', 'Bosch', 'в Москве'],
+  ['bosch-remont-sankt-peterburg', 'Bosch', 'в Санкт-Петербурге'],
+  ['samsung-remont-moskva', 'Samsung', 'в Москве'],
+  ['samsung-remont-sankt-peterburg', 'Samsung', 'в Санкт-Петербурге'],
+  ['lg-remont-moskva', 'LG', 'в Москве'],
+  ['lg-remont-sankt-peterburg', 'LG', 'в Санкт-Петербурге'],
+  ['indesit-remont-moskva', 'Indesit', 'в Москве'],
+  ['indesit-remont-sankt-peterburg', 'Indesit', 'в Санкт-Петербурге'],
+  ['ariston-remont-moskva', 'Ariston', 'в Москве'],
+  ['ariston-remont-sankt-peterburg', 'Ariston', 'в Санкт-Петербурге'],
+  ['atlant-remont-moskva', 'Atlant', 'в Москве'],
+  ['atlant-remont-sankt-peterburg', 'Atlant', 'в Санкт-Петербурге'],
+  ['atlant-remont-ekaterinburg', 'Atlant', 'в Екатеринбурге'],
+  ['candy-remont-moskva', 'Candy', 'в Москве'],
+  ['candy-remont-sankt-peterburg', 'Candy', 'в Санкт-Петербурге'],
+  ['electrolux-remont-moskva', 'Electrolux', 'в Москве'],
+  ['electrolux-remont-sankt-peterburg', 'Electrolux', 'в Санкт-Петербурге'],
+  ['beko-remont-moskva', 'Beko', 'в Москве'],
+  ['beko-remont-sankt-peterburg', 'Beko', 'в Санкт-Петербурге'],
 ];
 
 // Услуги (новые слаги не конфликтуют со старыми страницами)
@@ -754,6 +800,14 @@ for (const [slug, service] of services) {
   });
 }
 
+for (const [slug, brand, city] of brands) {
+  writePage(PAGES_DIR, slug, {
+    title: `Ремонт стиральных машин ${brand} ${city} на дому - цены от 500 руб | РемСтирМастер`,
+    description: `Ремонт стиральных машин ${brand} ${city} на дому без посредников. Выезд мастера за 40 минут. Диагностика 0 ₽ при ремонте, гарантия до 2 лет.`,
+    h1: `Ремонт стиральных машин ${brand} ${city}`,
+  });
+}
+
 // robots.txt
 fs.writeFileSync(
   path.join(ROOT, 'robots.txt'),
@@ -781,5 +835,6 @@ fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap);
 console.log('Generated sitemap.xml with', urls.length, 'urls');
 console.log(
   'Pages: index=1, cities=' + cities.length + ', faults=' + faults.length + ', services=' + services.length +
-  ', total=' + (1 + cities.length + faults.length + services.length)
+  ', brands=' + brands.length +
+  ', total=' + (1 + cities.length + faults.length + services.length + brands.length)
 );
