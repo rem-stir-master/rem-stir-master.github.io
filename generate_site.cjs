@@ -636,8 +636,14 @@ const commonStyle = `
 
     .quiz-section { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 25px; box-shadow: var(--shadow); margin-bottom: 30px; }
     .quiz-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 15px; color: var(--text); }
-    .quiz-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .quiz-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
     .chip { background: #F1F5F9; border: 1px solid var(--border); padding: 8px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 500; color: var(--text); cursor: pointer; transition: all 0.2s; }
+    .chip:hover { background: #E2E8F0; border-color: #CBD5E1; color: var(--primary); }
+
+    .category-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .category-tab { background: #F1F5F9; border: 1px solid var(--border); padding: 8px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; color: var(--text); cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+    .category-tab:hover { background: #E2E8F0; border-color: #CBD5E1; color: var(--primary); }
+    .category-tab.active { background: #2563EB !important; border-color: #2563EB !important; color: #fff !important; }
     .chip:hover { background: #E2E8F0; border-color: #CBD5E1; color: var(--primary); }
 
     #formAnchor { scroll-margin-top: 90px; }
@@ -787,11 +793,27 @@ function buildHeader(homeHref) {
 }
 
 function buildHero(h1Text, opts = {}) {
-  const chips = opts.chips || ['Не сливает воду', 'Не греет воду', 'Шумит / вибрирует', 'Ошибка на экране', 'Течёт вода'];
-  const chipsIcons = ['💧', '🌡', '⚙️', '⚠️', '🌊'];
-  const chipsHtml = chips
-    .map((c, i) => `                            <div class="chip" onclick="selectProblem('${esc(c)}')">${chipsIcons[i] || '🔧'} ${esc(c)}</div>`)
+  const categories = opts.categories || [
+    { key: 'washing-machines', label: 'Стиральные машины', formId: '54037', chips: ['Не сливает воду', 'Не греет воду', 'Шумит / вибрирует', 'Ошибка на экране', 'Течёт вода'], icons: ['💧', '🌡', '⚙️', '⚠️', '🌊'] },
+    { key: 'household-appliances', label: 'Бытовая техника', formId: '54037', chips: ['Не холодит холодильник', 'Не сливает посудомойка', 'Не греет духовой шкаф', 'Не включается варочная панель', 'Шум / течь'], icons: ['❄️', '🍽', '🔥', '🍳', '⚡'] },
+    { key: 'electrician', label: 'Электрик', formId: '54040', chips: ['Не работает розетка', 'Выбивает автомат / УЗО', 'Нет света в квартире', 'Нужна проводка', 'Сборка щитка'], icons: ['🔌', '⚡', '💡', '🏠', '🔧'] },
+    { key: 'handyman', label: 'Сантехник / мастер на час', formId: '54040', chips: ['Течёт сантехника', 'Не закрывается замок', 'Собрать / повесить мебель', 'Установить технику', 'Мелкий ремонт'], icons: ['🚰', '🔒', '🪑', '📺', '🔧'] },
+  ];
+  const activeKey = opts.activeCategory || categories[0].key;
+  const activeCategory = categories.find((c) => c.key === activeKey) || categories[0];
+  const activeFormId = activeCategory.formId;
+
+  const tabsHtml = categories
+    .map((c) => {
+      const active = c.key === activeKey ? ' active' : '';
+      return `                        <div class="category-tab" data-key="${esc(c.key)}" data-formid="${esc(c.formId)}" onclick="setCategory('${esc(c.key)}')">${c.label}</div>`;
+    })
     .join('\n');
+
+  const chipsHtml = activeCategory.chips
+    .map((c, i) => `                            <div class="chip" onclick="selectProblem('${esc(c)}')">${activeCategory.icons[i] || '🔧'} ${esc(c)}</div>`)
+    .join('\n');
+
   const selectOptions = (opts.formSelect || ['Стиральная машина', 'Посудомоечная машина'])
     .map((o) => `                                <option>${esc(o)}</option>`)
     .join('\n');
@@ -821,7 +843,10 @@ function buildHero(h1Text, opts = {}) {
 
                     <div class="quiz-section">
                         <div class="quiz-title">Выберите вашу задачу для расчета цены:</div>
-                        <div class="quiz-chips">
+                        <div class="category-tabs">
+${tabsHtml}
+                        </div>
+                        <div class="quiz-chips" id="quiz-chips">
 ${chipsHtml}
                         </div>
                     </div>
@@ -832,12 +857,12 @@ ${chipsHtml}
                         <h3>Узнать точную цену за 2 минуты</h3>
                         <p>Оставьте заявку - мастер свяжется с вами и назовет точную стоимость работ.</p>
                         <div id="selectedNotice" class="selected-notice">Выбрана задача: <span id="selectedProblemText">нет</span></div>
-                        <div id="sltop_form_placeholder_${opts.formId || '54037'}"></div>
+                        <div id="sltop_form_placeholder_${activeFormId}"></div>
                         <div id="dv-fallback-form" style="display:none;margin-top:16px;padding:14px;border:1px dashed #CBD5E1;border-radius:8px;background:#F8FAFC;">
                             <div class="selected-notice" style="margin-bottom:10px;">Форма категории «${esc(opts.fallbackCategory || 'услуги')} · ${esc(opts.fallbackCity)}» пока подключается.</div>
                             <input id="dv-f-name" type="text" placeholder="Ваше имя (необязательно)" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:10px;border:1px solid #CBD5E1;border-radius:10px;font-size:15px;">
                             <input id="dv-f-phone" type="tel" placeholder="+7 (___) ___-__-__" required style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:10px;border:1px solid #CBD5E1;border-radius:10px;font-size:15px;">
-                            <select id="dv-f-issue" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:12px;border:1px solid #CBD5E1;border-radius:10px;font-size:15px;background:#fff;">
+                            <select id="dv-f-issue" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:12px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;">
                                 <option value="Заявка">${esc(opts.fallbackCategory || 'Заявка')}</option>
                             </select>
                             <button id="dv-f-submit" type="button" style="width:100%;padding:14px;border:none;border-radius:10px;background:#2563EB;color:#fff;font-size:16px;font-weight:700;cursor:pointer;">Оставить заявку →</button>
@@ -845,34 +870,61 @@ ${chipsHtml}
                         </div>
                         <script>
 (function() {
-    var formId = '${opts.formId || '54037'}';
-    var ph = document.getElementById('sltop_form_placeholder_' + formId);
-    var fb = document.getElementById('dv-fallback-form');
-    var loaded = false;
-    var xhr = new XMLHttpRequest();
-    xhr.open('GET', 'https://lk.newapi.ru/form/101/' + formId + '/html', true);
-    xhr.onload = function() {
-        if (ph && this.responseText && this.responseText.trim().length > 20) {
-            loaded = true;
-            ph.innerHTML = this.responseText;
-            var scripts = ph.getElementsByTagName('script');
-            for (var i = 0; i < scripts.length; i++) {
-                var s = scripts[i];
-                if (s.src) {
-                    var ns = document.createElement('script');
-                    ns.src = s.src;
-                    document.body.appendChild(ns);
-                } else {
-                    try { eval(s.innerHTML); } catch (e) {}
+    var activeCategory = '${esc(activeKey)}';
+    var activeFormId = '${esc(activeFormId)}';
+
+    function loadForm(formId, containerId) {
+        var ph = document.getElementById(containerId);
+        var fb = document.getElementById('dv-fallback-form');
+        var loaded = false;
+        if (ph) ph.innerHTML = '';
+        if (fb) fb.style.display = 'none';
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', 'https://lk.newapi.ru/form/101/' + formId + '/html', true);
+        xhr.onload = function() {
+            if (ph && this.responseText && this.responseText.trim().length > 20) {
+                loaded = true;
+                ph.innerHTML = this.responseText;
+                var scripts = ph.getElementsByTagName('script');
+                for (var i = 0; i < scripts.length; i++) {
+                    var s = scripts[i];
+                    if (s.src) {
+                        var ns = document.createElement('script');
+                        ns.src = s.src;
+                        document.body.appendChild(ns);
+                    } else {
+                        try { eval(s.innerHTML); } catch (e) {}
+                    }
                 }
+            } else if (fb) {
+                fb.style.display = 'block';
             }
-        } else if (fb) {
-            fb.style.display = 'block';
+        };
+        xhr.onerror = function() { if (fb) fb.style.display = 'block'; };
+        xhr.send();
+        setTimeout(function() { if (!loaded && fb && (!ph || ph.innerHTML.trim().length < 20)) fb.style.display = 'block'; }, 5000);
+    }
+
+    loadForm(activeFormId, 'sltop_form_placeholder_' + activeFormId);
+
+    window.setCategory = function(key) {
+        activeCategory = key;
+        var cat = document.querySelector('.category-tab[data-key="' + key + '"]');
+        var formId = cat ? cat.getAttribute('data-formid') : activeFormId;
+        var containerId = 'sltop_form_placeholder_' + formId;
+        var ph = document.getElementById(containerId);
+        if (!ph) {
+            ph = document.createElement('div');
+            ph.id = containerId;
+            var anchor = document.getElementById('formAnchor');
+            var fb = document.getElementById('dv-fallback-form');
+            anchor.insertBefore(ph, fb ? fb.nextSibling : null);
         }
+        loadForm(formId, containerId);
+        document.querySelectorAll('.category-tab').forEach(function(t) { t.classList.remove('active'); });
+        if (cat) cat.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     };
-    xhr.onerror = function() { if (fb) fb.style.display = 'block'; };
-    xhr.send();
-    setTimeout(function() { if (!loaded && fb && (!ph || ph.innerHTML.trim().length < 20)) fb.style.display = 'block'; }, 2200);
 })();
 </script>
                     </div>
@@ -1032,6 +1084,14 @@ ${buildHeader(homeHref)}
 ${buildHero(h1, {
   chips,
   formSelect,
+  categories: Object.entries(offers).map(([key, o]) => ({
+    key,
+    label: o.title,
+    formId: o.form_id,
+    chips: (offerContent[key] && offerContent[key].chips) || chips,
+    icons: ((offerContent[key] && offerContent[key].chips) || chips).map(() => '🔧'),
+  })),
+  activeCategory: ctx.category,
   placeholderForm: ctx.placeholderForm,
   fallbackCategory: ctx.fallbackCategory,
   fallbackCity: ctx.fallbackCity,
@@ -1063,14 +1123,15 @@ if (!fs.existsSync(PAGES_DIR)) {
 // Индекс: ссылки ведут в pages/
 {
   const html = buildPage({
-    title: 'Ремонт стиральных машин на дому - цены от 500 руб | РемСтирМастер',
-    description: 'Профессиональный ремонт стиральных машин на дому. Частный мастер, бесплатная диагностика при ремонте, гарантия до 2 лет. Работаем по всей России.',
-    h1: 'Ремонт стиральных машин на дому',
+    title: 'Ремонт бытовой техники и услуги мастеров на дому | РемСтирМастер',
+    description: 'Ремонт стиральных и посудомоечных машин, холодильников, сантехника, электрика, мастер на час. Выезд мастера на дом, диагностика бесплатно, гарантия до 2 лет.',
+    h1: 'Ремонт бытовой техники и услуги мастеров на дому',
     canonical: `${SITE_BASE}/`,
     homeHref: 'index.html',
     linkPrefix: 'pages/',
     seoLinksHtml: buildSeoLinks('pages/'),
-    ctx: { formId: offers['washing-machines'].form_id, category: 'washing-machines' },
+    ctx: { formId: offers['washing-machines'].form_id, category: 'washing-machines', fallbackCategory: 'Техника', fallbackCity: '' },
+    activeCategory: 'washing-machines',
   });
   fs.writeFileSync(path.join(ROOT, 'index.html'), html);
   console.log('Generated index.html');

@@ -58,8 +58,14 @@
 
     .quiz-section { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 25px; box-shadow: var(--shadow); margin-bottom: 30px; }
     .quiz-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 15px; color: var(--text); }
-    .quiz-chips { display: flex; flex-wrap: wrap; gap: 10px; }
+    .quiz-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
     .chip { background: #F1F5F9; border: 1px solid var(--border); padding: 8px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 500; color: var(--text); cursor: pointer; transition: all 0.2s; }
+    .chip:hover { background: #E2E8F0; border-color: #CBD5E1; color: var(--primary); }
+
+    .category-tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .category-tab { background: #F1F5F9; border: 1px solid var(--border); padding: 8px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; color: var(--text); cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+    .category-tab:hover { background: #E2E8F0; border-color: #CBD5E1; color: var(--primary); }
+    .category-tab.active { background: #2563EB !important; border-color: #2563EB !important; color: #fff !important; }
     .chip:hover { background: #E2E8F0; border-color: #CBD5E1; color: var(--primary); }
 
     #formAnchor { scroll-margin-top: 90px; }
@@ -157,12 +163,18 @@
 
                     <div class="quiz-section">
                         <div class="quiz-title">Выберите вашу задачу для расчета цены:</div>
-                        <div class="quiz-chips">
-                            <div class="chip" onclick="selectProblem('Не сливает воду')">💧 Не сливает воду</div>
-                            <div class="chip" onclick="selectProblem('Не греет воду')">🌡 Не греет воду</div>
-                            <div class="chip" onclick="selectProblem('Шумит / вибрирует')">⚙️ Шумит / вибрирует</div>
-                            <div class="chip" onclick="selectProblem('Ошибка на экране')">⚠️ Ошибка на экране</div>
-                            <div class="chip" onclick="selectProblem('Течёт вода')">🌊 Течёт вода</div>
+                        <div class="category-tabs">
+                        <div class="category-tab" data-key="washing-machines" data-formid="54037" onclick="setCategory('washing-machines')">Ремонт стиральных машин</div>
+                        <div class="category-tab" data-key="household-appliances" data-formid="54037" onclick="setCategory('household-appliances')">Ремонт бытовой техники</div>
+                        <div class="category-tab" data-key="electrician" data-formid="54040" onclick="setCategory('electrician')">Услуги электрика</div>
+                        <div class="category-tab" data-key="handyman" data-formid="54040" onclick="setCategory('handyman')">Мастер на час</div>
+                        </div>
+                        <div class="quiz-chips" id="quiz-chips">
+                            <div class="chip" onclick="selectProblem('Не сливает воду')">🔧 Не сливает воду</div>
+                            <div class="chip" onclick="selectProblem('Не греет воду')">🔧 Не греет воду</div>
+                            <div class="chip" onclick="selectProblem('Шумит / вибрирует')">🔧 Шумит / вибрирует</div>
+                            <div class="chip" onclick="selectProblem('Ошибка на экране')">🔧 Ошибка на экране</div>
+                            <div class="chip" onclick="selectProblem('Течёт вода')">🔧 Течёт вода</div>
                         </div>
                     </div>
                 </div>
@@ -177,7 +189,7 @@
                             <div class="selected-notice" style="margin-bottom:10px;">Форма категории «услуги · undefined» пока подключается.</div>
                             <input id="dv-f-name" type="text" placeholder="Ваше имя (необязательно)" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:10px;border:1px solid #CBD5E1;border-radius:10px;font-size:15px;">
                             <input id="dv-f-phone" type="tel" placeholder="+7 (___) ___-__-__" required style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:10px;border:1px solid #CBD5E1;border-radius:10px;font-size:15px;">
-                            <select id="dv-f-issue" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:12px;border:1px solid #CBD5E1;border-radius:10px;font-size:15px;background:#fff;">
+                            <select id="dv-f-issue" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:12px;border:1px solid #CBD5E1;border-radius:10px;background:#fff;">
                                 <option value="Заявка">Заявка</option>
                             </select>
                             <button id="dv-f-submit" type="button" style="width:100%;padding:14px;border:none;border-radius:10px;background:#2563EB;color:#fff;font-size:16px;font-weight:700;cursor:pointer;">Оставить заявку →</button>
@@ -185,34 +197,61 @@
                         </div>
                         <script>
 (function() {
-    var formId = '54037';
-    var ph = document.getElementById('sltop_form_placeholder_' + formId);
-    var fb = document.getElementById('dv-fallback-form');
-    var loaded = false;
-    var xhr = new XMLHttpRequest();
-    xhr.open('GET', 'https://lk.newapi.ru/form/101/' + formId + '/html', true);
-    xhr.onload = function() {
-        if (ph && this.responseText && this.responseText.trim().length > 20) {
-            loaded = true;
-            ph.innerHTML = this.responseText;
-            var scripts = ph.getElementsByTagName('script');
-            for (var i = 0; i < scripts.length; i++) {
-                var s = scripts[i];
-                if (s.src) {
-                    var ns = document.createElement('script');
-                    ns.src = s.src;
-                    document.body.appendChild(ns);
-                } else {
-                    try { eval(s.innerHTML); } catch (e) {}
+    var activeCategory = 'washing-machines';
+    var activeFormId = '54037';
+
+    function loadForm(formId, containerId) {
+        var ph = document.getElementById(containerId);
+        var fb = document.getElementById('dv-fallback-form');
+        var loaded = false;
+        if (ph) ph.innerHTML = '';
+        if (fb) fb.style.display = 'none';
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', 'https://lk.newapi.ru/form/101/' + formId + '/html', true);
+        xhr.onload = function() {
+            if (ph && this.responseText && this.responseText.trim().length > 20) {
+                loaded = true;
+                ph.innerHTML = this.responseText;
+                var scripts = ph.getElementsByTagName('script');
+                for (var i = 0; i < scripts.length; i++) {
+                    var s = scripts[i];
+                    if (s.src) {
+                        var ns = document.createElement('script');
+                        ns.src = s.src;
+                        document.body.appendChild(ns);
+                    } else {
+                        try { eval(s.innerHTML); } catch (e) {}
+                    }
                 }
+            } else if (fb) {
+                fb.style.display = 'block';
             }
-        } else if (fb) {
-            fb.style.display = 'block';
+        };
+        xhr.onerror = function() { if (fb) fb.style.display = 'block'; };
+        xhr.send();
+        setTimeout(function() { if (!loaded && fb && (!ph || ph.innerHTML.trim().length < 20)) fb.style.display = 'block'; }, 5000);
+    }
+
+    loadForm(activeFormId, 'sltop_form_placeholder_' + activeFormId);
+
+    window.setCategory = function(key) {
+        activeCategory = key;
+        var cat = document.querySelector('.category-tab[data-key="' + key + '"]');
+        var formId = cat ? cat.getAttribute('data-formid') : activeFormId;
+        var containerId = 'sltop_form_placeholder_' + formId;
+        var ph = document.getElementById(containerId);
+        if (!ph) {
+            ph = document.createElement('div');
+            ph.id = containerId;
+            var anchor = document.getElementById('formAnchor');
+            var fb = document.getElementById('dv-fallback-form');
+            anchor.insertBefore(ph, fb ? fb.nextSibling : null);
         }
+        loadForm(formId, containerId);
+        document.querySelectorAll('.category-tab').forEach(function(t) { t.classList.remove('active'); });
+        if (cat) cat.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     };
-    xhr.onerror = function() { if (fb) fb.style.display = 'block'; };
-    xhr.send();
-    setTimeout(function() { if (!loaded && fb && (!ph || ph.innerHTML.trim().length < 20)) fb.style.display = 'block'; }, 2200);
 })();
 </script>
                     </div>
