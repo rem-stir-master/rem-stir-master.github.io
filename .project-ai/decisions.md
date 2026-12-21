@@ -6,3 +6,4 @@
 
 - 2026-12: Новый единый генератор generate_site.cjs (CJS, идемпотентный): города МО + города РФ (114), поломки/ошибки (72), услуги (33), всего 220 управляемых страниц + index.html; каноника и sitemap - база https://rem-stir-master.github.io/; старые скрипты (build-pages.mjs, generate_pages.cjs, generate_moscow.cjs) считаются устаревшими.
 - 5 старых страниц (electrolux-oshibka-e20, remont-modulya, zamena-podshipnikov, zamena-pompy, zamena-tena) сохранены в pages/ как есть: они содержат живой виджет формы sltop.ru (placeholder 54037). Генератор их намеренно не перезаписывает.
+- 2026-12-22: расширение до 260 управляемых страниц: +20 городов РФ (Нижний Тагил, Брянск, Белгород, Анапа и др.) и 19 брендовых страниц вида `pages/<brand>-remont-<city>.html` (Bosch, Samsung, LG, Indesit, Ariston, Atlant, Candy, Electrolux, Beko — Москва/СПб/Екатеринбург). Брендовые слаги проверены на конфликты перед добавлением. Добавлен .gitignore (.vscode/).
