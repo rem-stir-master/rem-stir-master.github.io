@@ -173,22 +173,21 @@
                     <div class="form-card">
                         <h3>Узнать точную цену за 2 минуты</h3>
                         <p>Оставьте заявку — мастер свяжется с вами и назовет точную стоимость ремонта.</p>
-                        <div id="selectedNotice" class="selected-notice">Выбрана проблема: <span id="selectedProblemText">нет</span></div>
-                        
+<div style="margin-top:16px;">
 <div id="sltop_form_placeholder_54037"></div>
 <script>
   var XHR = ("onload" in new XMLHttpRequest()) ? XMLHttpRequest : XDomainRequest;
   var xhr = new XHR();
-  xhr.open('GET', 'https://sltop.ru/form/54037/?url=' + encodeURIComponent(window.location.href), true);
+  xhr.open("GET", "https://sltop.ru/form/54037/?url=" + encodeURIComponent(window.location.href), true);
   xhr.onload = function () {
-    var div = document.getElementById('sltop_form_placeholder_54037');
+    var div = document.getElementById("sltop_form_placeholder_54037");
     if (div && this.responseText) {
       div.innerHTML = this.responseText;
-      var scripts = div.getElementsByTagName('script');
+      var scripts = div.getElementsByTagName("script");
       for (var i = 0; i < scripts.length; i++) {
         var s = scripts[i];
         if (s.src) {
-          var ns = document.createElement('script');
+          var ns = document.createElement("script");
           ns.src = s.src;
           document.body.appendChild(ns);
         } else {
@@ -197,9 +196,13 @@
       }
     }
   };
-  xhr.onerror = function () { /* silent fail */ };
+  xhr.onerror = function () {};
   xhr.send();
 </script>
+</div>
+                        <div id="selectedNotice" class="selected-notice">Выбрана проблема: <span id="selectedProblemText">нет</span></div>
+                        
+
 
                     </div>
                 </div>
