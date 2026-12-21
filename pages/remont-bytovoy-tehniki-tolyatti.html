@@ -172,20 +172,49 @@
                         <h3>Узнать точную цену за 2 минуты</h3>
                         <p>Оставьте заявку - мастер свяжется с вами и назовет точную стоимость работ.</p>
                         <div id="selectedNotice" class="selected-notice">Выбрана задача: <span id="selectedProblemText">нет</span></div>
-                        <form id="serviceLeadForm">
-                            <input type="text" placeholder="Ваше имя" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:12px;font-size:0.95rem;">
-                            <input type="tel" placeholder="Телефон" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:12px;font-size:0.95rem;">
-                            <select style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:12px;font-size:0.95rem;">
-                                <option>Холодильник</option>
-                                <option>Посудомоечная машина</option>
-                                <option>Духовой шкаф</option>
-                                <option>Варочная панель</option>
-                                <option>Другая техника</option>
+                        <div id="sltop_form_placeholder_54037"></div>
+                        <div id="dv-fallback-form" style="display:none;margin-top:16px;padding:14px;border:1px dashed #CBD5E1;border-radius:8px;background:#F8FAFC;">
+                            <div class="selected-notice" style="margin-bottom:10px;">Форма категории «услуги · undefined» пока подключается.</div>
+                            <input id="dv-f-name" type="text" placeholder="Ваше имя (необязательно)" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:10px;border:1px solid #CBD5E1;border-radius:10px;font-size:15px;">
+                            <input id="dv-f-phone" type="tel" placeholder="+7 (___) ___-__-__" required style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:10px;border:1px solid #CBD5E1;border-radius:10px;font-size:15px;">
+                            <select id="dv-f-issue" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:12px;border:1px solid #CBD5E1;border-radius:10px;font-size:15px;background:#fff;">
+                                <option value="Заявка">Заявка</option>
                             </select>
-                            <button type="submit" id="leadSubmitBtn" class="btn-primary" style="width:100%;">Отправить заявку</button>
-                            <div id="leadFormStatus" style="margin-top:10px;font-size:14px;font-weight:600;display:none;"></div>
-                        </form>
-
+                            <button id="dv-f-submit" type="button" style="width:100%;padding:14px;border:none;border-radius:10px;background:#2563EB;color:#fff;font-size:16px;font-weight:700;cursor:pointer;">Оставить заявку →</button>
+                            <div id="dv-f-status" style="margin-top:10px;font-size:14px;color:#059669;font-weight:600;display:none;"></div>
+                        </div>
+                        <script>
+(function() {
+    var formId = '54037';
+    var ph = document.getElementById('sltop_form_placeholder_' + formId);
+    var fb = document.getElementById('dv-fallback-form');
+    var loaded = false;
+    var xhr = new XMLHttpRequest();
+    xhr.open('GET', 'https://lk.newapi.ru/form/101/' + formId + '/html', true);
+    xhr.onload = function() {
+        if (ph && this.responseText && this.responseText.trim().length > 20) {
+            loaded = true;
+            ph.innerHTML = this.responseText;
+            var scripts = ph.getElementsByTagName('script');
+            for (var i = 0; i < scripts.length; i++) {
+                var s = scripts[i];
+                if (s.src) {
+                    var ns = document.createElement('script');
+                    ns.src = s.src;
+                    document.body.appendChild(ns);
+                } else {
+                    try { eval(s.innerHTML); } catch (e) {}
+                }
+            }
+        } else if (fb) {
+            fb.style.display = 'block';
+        }
+    };
+    xhr.onerror = function() { if (fb) fb.style.display = 'block'; };
+    xhr.send();
+    setTimeout(function() { if (!loaded && fb && (!ph || ph.innerHTML.trim().length < 20)) fb.style.display = 'block'; }, 2200);
+})();
+</script>
                     </div>
                 </div>
             </div>
@@ -315,42 +344,8 @@
             try { return JSON.parse(sessionStorage.getItem('utm_data') || '{}'); } catch (e) { return {}; }
         }
         var utm = saveUtm();
-        var form = document.getElementById('serviceLeadForm');
-        if (form) {
-            UTM_KEYS.forEach(function(k) {
-                if (!utm[k]) return;
-                var input = document.createElement('input');
-                input.type = 'hidden';
-                input.name = k;
-                input.value = utm[k];
-                form.appendChild(input);
-            });
-            var pageUrl = document.createElement('input');
-            pageUrl.type = 'hidden';
-            pageUrl.name = 'url';
-            pageUrl.value = window.location.href;
-            form.appendChild(pageUrl);
-            var catInput = document.createElement('input');
-            catInput.type = 'hidden';
-            catInput.name = 'category';
-            catInput.value = 'household-appliances';
-            form.appendChild(catInput);
-            var cityInput = document.createElement('input');
-            cityInput.type = 'hidden';
-            cityInput.name = 'city';
-            cityInput.value = 'Тольятти';
-            form.appendChild(cityInput);
-        }
 
-        // ---- Выбор поломки: чипы + hidden-поле issue + localStorage, синхронизация с select формы ----
-        function syncIssueSelect(issue) {
-            if (!form) return;
-            var sel = form.querySelector('select');
-            if (!sel) return;
-            for (var i = 0; i < sel.options.length; i++) {
-                if (sel.options[i].value === issue) { sel.selectedIndex = i; return; }
-            }
-        }
+        // ---- Выбор поломки: чипы + localStorage ----
         function selectProblem(problemName) {
             document.querySelectorAll('.chip').forEach(function(chip) { chip.classList.remove('active'); });
             document.querySelectorAll('.chip').forEach(function(chip) {
@@ -361,15 +356,6 @@
             if (problemText) problemText.innerText = problemName;
             if (notice) notice.style.display = 'block';
             try { localStorage.setItem('selected_issue', problemName); } catch (e) {}
-            var hidden = form ? form.querySelector('input[name="issue"]') : null;
-            if (!hidden && form) {
-                hidden = document.createElement('input');
-                hidden.type = 'hidden';
-                hidden.name = 'issue';
-                form.appendChild(hidden);
-            }
-            if (hidden) hidden.value = problemName;
-            syncIssueSelect(problemName);
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
         window.selectProblem = selectProblem;
@@ -380,114 +366,11 @@
             if (savedIssue) selectProblem(savedIssue);
         } catch (e) {}
 
-        // Ручной выбор проблемы через select формы
-        if (form) {
-            var sel = form.querySelector('select');
-            if (sel) sel.addEventListener('change', function() {
-                try { localStorage.setItem('selected_issue', sel.value); } catch (e) {}
-                var hidden = form.querySelector('input[name="issue"]');
-                if (hidden) hidden.value = sel.value;
-            });
-        }
-
-        // ---- Отправка формы: fetch + no-cors на endpoint sltop (как на страницах со старым виджетом) ----
-        var leadBtn = document.getElementById('leadSubmitBtn');
-        var leadStatus = document.getElementById('leadFormStatus');
-        var PLACEHOLDER_FORM_ID = false; // form_id TODO_* => резервная форма
-        if (form && PLACEHOLDER_FORM_ID) {
-            // form_id категории - плейсхолдер TODO_*: форму sltop.ru НЕ дёргаем,
-            // показываем резервную форму dv-fallback-form (лид не уходит в чужую форму).
-            form.addEventListener('submit', function(ev) {
-                ev.preventDefault();
-                var phoneInput = form.querySelector('input[type="tel"]');
-                var nameInput = form.querySelector('input[type="text"]');
-                var phone = phoneInput ? (phoneInput.value || '').trim() : '';
-                if (phone.replace(/[^0-9]/g, '').length < 10) {
-                    if (leadStatus) {
-                        leadStatus.style.color = '#DC2626';
-                        leadStatus.textContent = 'Пожалуйста, введите корректный номер телефона';
-                        leadStatus.style.display = 'block';
-                    }
-                    return;
-                }
-                if (leadBtn) { leadBtn.disabled = true; leadBtn.textContent = 'Отправляем заявку...'; }
-                // Резервный канал: заявка с category/city/UTM складывается в localStorage
-                // и выгружается после подстановки реального form_id категории.
-                try {
-                    var lead = {
-                        phone: phone,
-                        name: (nameInput ? nameInput.value : '') || 'Клиент',
-                        issue: sel ? sel.value : '',
-                        category: 'household-appliances',
-                        city: 'Тольятти',
-                        page: window.location.href,
-                        utm: getUtm(),
-                        ts: new Date().toISOString()
-                    };
-                    var queue = JSON.parse(localStorage.getItem('dv_pending_leads') || '[]');
-                    queue.push(lead);
-                    localStorage.setItem('dv_pending_leads', JSON.stringify(queue));
-                } catch (e) {}
-                if (leadStatus) {
-                    leadStatus.style.color = '#059669';
-                    leadStatus.textContent = 'Заявка принята! Мастер перезвонит вам в течение 2 минут.';
-                    leadStatus.style.display = 'block';
-                }
-                if (leadBtn) leadBtn.textContent = 'Заявка отправлена';
-            });
-        } else if (form) {
-            form.addEventListener('submit', function(ev) {
-                ev.preventDefault();
-                var phoneInput = form.querySelector('input[type="tel"]');
-                var nameInput = form.querySelector('input[type="text"]');
-                var phone = phoneInput ? (phoneInput.value || '').trim() : '';
-                var name = nameInput ? (nameInput.value || 'Клиент').trim() : 'Клиент';
-                var issue = sel ? sel.value : '';
-                if (phone.replace(/[^0-9]/g, '').length < 10) {
-                    if (leadStatus) {
-                        leadStatus.style.color = '#DC2626';
-                        leadStatus.textContent = 'Пожалуйста, введите корректный номер телефона';
-                        leadStatus.style.display = 'block';
-                    }
-                    return;
-                }
-                if (leadBtn) { leadBtn.disabled = true; leadBtn.textContent = 'Отправляем заявку...'; }
-                // Надёжный канал: заявка дублируется в localStorage (на случай no-cors-ограничений fetch)
-                try {
-                    var lead = {
-                        phone: phone,
-                        name: name,
-                        issue: issue,
-                        category: 'household-appliances',
-                        city: 'Тольятти',
-                        page: window.location.href,
-                        utm: getUtm(),
-                        ts: new Date().toISOString()
-                    };
-                    var queue = JSON.parse(localStorage.getItem('dv_pending_leads') || '[]');
-                    queue.push(lead);
-                    localStorage.setItem('dv_pending_leads', JSON.stringify(queue));
-                } catch (e) {}
-                var fd = new URLSearchParams({ phone: phone, name: name, comment: issue + ' | ' + document.title, url: window.location.href, category: 'household-appliances', city: 'Тольятти' });
-                var u = getUtm();
-                UTM_KEYS.forEach(function(k) { if (u[k]) fd.append(k, u[k]); });
-                fetch('https://sltop.ru/form/54037/', { method: 'POST', mode: 'no-cors', body: fd }).catch(function(){});
-                setTimeout(function() {
-                    if (leadStatus) {
-                        leadStatus.style.color = '#059669';
-                        leadStatus.textContent = 'Заявка принята! Мастер перезвонит вам в течение 2 минут.';
-                        leadStatus.style.display = 'block';
-                    }
-                    if (leadBtn) leadBtn.textContent = 'Заявка отправлена';
-                }, 500);
-            });
-        }
-
         document.querySelectorAll('.faq-item').forEach(function(item) {
             item.addEventListener('click', function() { item.classList.toggle('active'); });
         });
 
-        // ---- Резервная форма dv-fallback-form (когда form_id категории - плейсхолдер TODO_*) ----
+        // ---- Резервная форма dv-fallback-form (показывается, когда виджет sltop.ru не загрузился) ----
         var fbBtn = document.getElementById('dv-f-submit');
         var fbForm = document.getElementById('dv-fallback-form');
         var fbStatus = document.getElementById('dv-f-status');
@@ -517,8 +400,14 @@
                     queue.push(lead);
                     localStorage.setItem('dv_pending_leads', JSON.stringify(queue));
                 } catch (e) {}
-                if (fbStatus) { fbStatus.style.color = '#059669'; fbStatus.textContent = 'Заявка принята! Мастер перезвонит вам в течение 2 минут.'; fbStatus.style.display = 'block'; }
-                if (fbBtn) fbBtn.textContent = 'Заявка отправлена';
+                var fd = new URLSearchParams({ phone: phone, name: nameInput ? nameInput.value : 'Клиент', comment: 'Заявка с сайта | ' + document.title, url: window.location.href, category: 'household-appliances', city: 'Тольятти' });
+                var u = getUtm();
+                UTM_KEYS.forEach(function(k) { if (u[k]) fd.append(k, u[k]); });
+                fetch('https://lk.newapi.ru/form/101/54037/', { method: 'POST', mode: 'no-cors', body: fd }).catch(function(){});
+                setTimeout(function() {
+                    if (fbStatus) { fbStatus.style.color = '#059669'; fbStatus.textContent = 'Заявка принята! Мастер перезвонит вам в течение 2 минут.'; fbStatus.style.display = 'block'; }
+                    if (fbBtn) fbBtn.textContent = 'Заявка отправлена';
+                }, 500);
             });
         }
     })();
