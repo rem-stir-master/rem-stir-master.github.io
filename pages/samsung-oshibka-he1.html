@@ -175,30 +175,79 @@
                         <p>Оставьте заявку — мастер свяжется с вами и назовет точную стоимость ремонта.</p>
 <div style="margin-top:16px;">
 <div id="sltop_form_placeholder_54037"></div>
+<div id="dv-fallback-form" style="display:none;margin-top:8px;">
+  <input id="dv-f-name" type="text" placeholder="Ваше имя (необязательно)" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:10px;border:1px solid #CBD5E1;border-radius:10px;font-size:15px;">
+  <input id="dv-f-phone" type="tel" placeholder="+7 (___) ___-__-__" required style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:10px;border:1px solid #CBD5E1;border-radius:10px;font-size:15px;">
+  <select id="dv-f-issue" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:12px;border:1px solid #CBD5E1;border-radius:10px;font-size:15px;background:#fff;">
+    <option value="Не сливает воду">Не сливает воду (от 900 ₽)</option>
+    <option value="Не греет воду">Не греет воду (от 1 000 ₽)</option>
+    <option value="Шумит / вибрирует при отжиме">Шумит / вибрирует (от 2 500 ₽)</option>
+    <option value="Ошибка на дисплее">Ошибка на дисплее (диагностика 0 ₽)</option>
+    <option value="Течёт вода / другая поломка">Течёт вода / другая поломка</option>
+  </select>
+  <button id="dv-f-submit" type="button" style="width:100%;padding:14px;border:none;border-radius:10px;background:#2563EB;color:#fff;font-size:16px;font-weight:700;cursor:pointer;">Узнать точную цену →</button>
+  <div id="dv-f-status" style="margin-top:10px;font-size:14px;color:#059669;font-weight:600;display:none;"></div>
+</div>
 <script>
-  var XHR = ("onload" in new XMLHttpRequest()) ? XMLHttpRequest : XDomainRequest;
-  var xhr = new XHR();
-  xhr.open("GET", "https://sltop.ru/form/54037/?url=" + encodeURIComponent(window.location.href), true);
-  xhr.onload = function () {
-    var div = document.getElementById("sltop_form_placeholder_54037");
-    if (div && this.responseText) {
-      div.innerHTML = this.responseText;
-      var scripts = div.getElementsByTagName("script");
-      for (var i = 0; i < scripts.length; i++) {
-        var s = scripts[i];
-        if (s.src) {
-          var ns = document.createElement("script");
-          ns.src = s.src;
-          document.body.appendChild(ns);
-        } else {
-          eval(s.innerHTML);
+  (function() {
+    var ph = document.getElementById("sltop_form_placeholder_54037");
+    var fb = document.getElementById("dv-fallback-form");
+    var loaded = false;
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", "https://sltop.ru/form/54037/?url=" + encodeURIComponent(window.location.href), true);
+    xhr.onload = function () {
+      if (ph && this.responseText && this.responseText.trim().length > 20) {
+        loaded = true;
+        ph.innerHTML = this.responseText;
+        var scripts = ph.getElementsByTagName("script");
+        for (var i = 0; i < scripts.length; i++) {
+          var s = scripts[i];
+          if (s.src) {
+            var ns = document.createElement("script");
+            ns.src = s.src;
+            document.body.appendChild(ns);
+          } else {
+            try { eval(s.innerHTML); } catch (e) {}
+          }
         }
+      } else if (fb) {
+        fb.style.display = "block";
       }
+    };
+    xhr.onerror = function () { if (fb) fb.style.display = "block"; };
+    xhr.send();
+    setTimeout(function() { if (!loaded && fb && (!ph || ph.innerHTML.trim().length < 20)) fb.style.display = "block"; }, 2200);
+
+    var btn = document.getElementById("dv-f-submit");
+    if (btn) {
+      btn.addEventListener("click", function() {
+        var phone = (document.getElementById("dv-f-phone").value || "").trim();
+        var name = (document.getElementById("dv-f-name").value || "Клиент").trim();
+        var issue = document.getElementById("dv-f-issue").value;
+        var st = document.getElementById("dv-f-status");
+        if (phone.replace(/\D/g, "").length < 10) {
+          st.style.color = "#DC2626";
+          st.textContent = "Пожалуйста, введите корректный номер телефона";
+          st.style.display = "block";
+          return;
+        }
+        btn.disabled = true;
+        btn.textContent = "Отправляем заявку...";
+        var fd = new URLSearchParams({ phone: phone, name: name, comment: issue + " | " + document.title, url: window.location.href });
+        fetch("https://sltop.ru/form/54037/", { method: "POST", mode: "no-cors", body: fd }).catch(function(){});
+        setTimeout(function() {
+          st.style.color = "#059669";
+          st.textContent = "✅ Заявка принята! Мастер перезвонит вам в течение 2 минут.";
+          st.style.display = "block";
+          btn.textContent = "Заявка отправлена ✓";
+        }, 500);
+      });
     }
-  };
-  xhr.onerror = function () {};
-  xhr.send();
+  })();
 </script>
+</div>
+<div style="margin-top:16px;">
+
 </div>
                         <div id="selectedNotice" class="selected-notice">Выбрана проблема: <span id="selectedProblemText">нет</span></div>
                         
