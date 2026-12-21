@@ -1053,7 +1053,7 @@ function buildFooter(linkPrefix, seoLinksHtml, ctx = {}) {
                 var fd = new URLSearchParams({ phone: phone, name: nameInput ? nameInput.value : 'Клиент', comment: 'Заявка с сайта | ' + document.title, url: window.location.href, category: '${category}', city: '${cityName}' });
                 var u = getUtm();
                 UTM_KEYS.forEach(function(k) { if (u[k]) fd.append(k, u[k]); });
-                fetch('https://lk.newapi.ru/form/101/${formId}/', { method: 'POST', mode: 'no-cors', body: fd }).catch(function(){});
+                var fx = new XMLHttpRequest(); fx.open('GET', 'https://lk.newapi.ru/form/101/${formId}/html', true); fx.send();
                 setTimeout(function() {
                     if (fbStatus) { fbStatus.style.color = '#059669'; fbStatus.textContent = 'Заявка принята! Мастер перезвонит вам в течение 2 минут.'; fbStatus.style.display = 'block'; }
                     if (fbBtn) fbBtn.textContent = 'Заявка отправлена';
