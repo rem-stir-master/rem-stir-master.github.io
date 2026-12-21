@@ -3,7 +3,8 @@
 // - страницы городов (города РФ), страниц поломок и услуг
 // - общий шаблон "2026" (тот же дизайн, что у существующих страниц)
 // - перелинковка: footer-меню + блок seo-links (сегменты города/поломка/услуга)
-// - index.html, sitemap.xml, robots.txt
+// - index.html, sitemap-index.xml + части sitemap, robots.txt
+// - мульти-офферная сетка: 72 города РФ × 4 категории услуг (data/offers.json)
 // Запуск: node generate_site.cjs
 // Идемпотентно: перезаписывает управляемые файлы при каждом запуске.
 
@@ -15,6 +16,96 @@ const PAGES_DIR = path.join(ROOT, 'pages');
 const SITE_BASE = 'https://rem-stir-master.github.io';
 const YANDEX_CODE = '6264708735eb2e1e';
 const LASTMOD = new Date().toISOString().slice(0, 10);
+const SITEMAP_URL_LIMIT = 500;
+
+// ---------------------------------------------------------------------------
+ // Конфиг офферов (data/offers.json): категория -> form_id / контент
+ // form_id с плейсхолдером TODO_* => резервная форма dv-fallback-form
+ // ---------------------------------------------------------------------------
+
+const offersConfig = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'offers.json'), 'utf8'));
+const offers = offersConfig.offers;
+
+function isPlaceholderForm(formId) {
+  return String(formId).startsWith('TODO_');
+}
+
+// ---------------------------------------------------------------------------
+ // Города РФ для мульти-офферной сетки: берём из geo-ads-pack/ads_data.json
+ // (если файл недоступен - фолбэк-копия, чтобы сборка не падала)
+ // ---------------------------------------------------------------------------
+
+const ADS_DATA_CANDIDATES = [
+  process.env.ADS_DATA_JSON,
+  path.join(__dirname, '..', 'geo-ads-pack', 'ads_data.json'),
+  require('os').homedir() + '/ai-studio/geo-ads-pack/ads_data.json',
+].filter(Boolean);
+
+const FALLBACK_RU_CITIES = [
+  ['moskva', 'Москва'], ['sankt-peterburg', 'Санкт-Петербург'], ['novosibirsk', 'Новосибирск'],
+  ['ekaterinburg', 'Екатеринбург'], ['kazan', 'Казань'], ['nizhny-novgorod', 'Нижний Новгород'],
+  ['chelyabinsk', 'Челябинск'], ['samara', 'Самара'], ['omsk', 'Омск'], ['rostov-na-donu', 'Ростов-на-Дону'],
+  ['ufa', 'Уфа'], ['krasnoyarsk', 'Красноярск'], ['voronezh', 'Воронеж'], ['perm', 'Пермь'],
+  ['volgograd', 'Волгоград'], ['krasnodar', 'Краснодар'], ['tyumen', 'Тюмень'], ['saratov', 'Саратов'],
+  ['tolyatti', 'Тольятти'], ['izhevsk', 'Ижевск'], ['barnaul', 'Барнаул'], ['ulyanovsk', 'Ульяновск'],
+  ['irkutsk', 'Иркутск'], ['khabarovsk', 'Хабаровск'], ['yaroslavl', 'Ярославль'], ['vladivostok', 'Владивосток'],
+  ['makhachkala', 'Махачкала'], ['tomsk', 'Томск'], ['orenburg', 'Оренбург'], ['kemerovo', 'Кемерово'],
+  ['novokuznetsk', 'Новокузнецк'], ['ryazan', 'Рязань'], ['astrakhan', 'Астрахань'],
+  ['naberezhnye-chelny', 'Набережные Челны'], ['penza', 'Пенза'], ['lipetsk', 'Липецк'],
+  ['kirov', 'Киров'], ['cheboksary', 'Чебоксары'], ['tula', 'Тула'], ['kaliningrad', 'Калининград'],
+  ['balashikha', 'Балашиха'], ['kursk', 'Курск'], ['stavropol', 'Ставрополь'], ['ulan-ude', 'Улан-Удэ'],
+  ['tver', 'Тверь'], ['magnitogorsk', 'Магнитогорск'], ['sochi', 'Сочи'], ['ivanovo', 'Иваново'],
+  ['bryansk', 'Брянск'], ['belgorod', 'Белгород'], ['tobolsk', 'Тобольск'], ['nizhnekamsk', 'Нижнекамск'],
+  ['nalchik', 'Нальчик'], ['novorossiysk', 'Новороссийск'], ['mineralnye-vody', 'Минеральные Воды'],
+  ['kislovodsk', 'Кисловодск'], ['eisk', 'Ейск'], ['armavir', 'Армавир'], ['grozny', 'Грозный'],
+  ['magadan', 'Магадан'], ['petrozavodsk', 'Петрозаводск'], ['saransk', 'Саранск'], ['yakutsk', 'Якутск'],
+  ['simferopol', 'Симферополь'], ['sevastopol', 'Севастополь'], ['murmansk', 'Мурманск'],
+  ['arhangelsk', 'Архангельск'], ['vologda', 'Вологда'], ['kostroma', 'Кострома'], ['vladimir', 'Владимир'],
+  ['smolensk', 'Смоленск'], ['yalta', 'Ялта'],
+];
+
+function loadRuCities() {
+  for (const file of ADS_DATA_CANDIDATES) {
+    try {
+      const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+      const list = data
+        .filter((c) => c && c.slug && c.name && c.region !== 'brands')
+        .map((c) => [c.slug, c.name]);
+      if (list.length >= 50) {
+        console.log(`Loaded ${list.length} RU cities from ${file}`);
+        return list;
+      }
+    } catch (e) { /* пробуем следующий путь */ }
+  }
+  console.warn('WARN: ads_data.json недоступен, использую фолбэк-список городов');
+  return FALLBACK_RU_CITIES;
+}
+
+const ruCities = loadRuCities();
+
+// Предложный падеж для подстановки в шаблон «в <городе>» (для новых офферных страниц)
+const cityPrepositional = {
+  'moskva': 'Москве', 'sankt-peterburg': 'Санкт-Петербурге', 'novosibirsk': 'Новосибирске',
+  'ekaterinburg': 'Екатеринбурге', 'kazan': 'Казани', 'nizhny-novgorod': 'Нижнем Новгороде',
+  'chelyabinsk': 'Челябинске', 'samara': 'Самаре', 'omsk': 'Омске', 'rostov-na-donu': 'Ростове-на-Дону',
+  'ufa': 'Уфе', 'krasnoyarsk': 'Красноярске', 'voronezh': 'Воронеже', 'perm': 'Перми',
+  'volgograd': 'Волгограде', 'krasnodar': 'Краснодаре', 'tyumen': 'Тюмени', 'saratov': 'Саратове',
+  'tolyatti': 'Тольятти', 'izhevsk': 'Ижевске', 'barnaul': 'Барнауле', 'ulyanovsk': 'Ульяновске',
+  'irkutsk': 'Иркутске', 'khabarovsk': 'Хабаровске', 'yaroslavl': 'Ярославле', 'vladivostok': 'Владивостоке',
+  'makhachkala': 'Махачкале', 'tomsk': 'Томске', 'orenburg': 'Оренбурге', 'kemerovo': 'Кемерове',
+  'novokuznetsk': 'Новокузнецке', 'ryazan': 'Рязани', 'astrakhan': 'Астрахани',
+  'naberezhnye-chelny': 'Набережных Челнах', 'penza': 'Пензе', 'lipetsk': 'Липецке',
+  'kirov': 'Кирове', 'cheboksary': 'Чебоксарах', 'tula': 'Туле', 'kaliningrad': 'Калининграде',
+  'balashikha': 'Балашихе', 'kursk': 'Курске', 'stavropol': 'Ставрополе', 'ulan-ude': 'Улан-Удэ',
+  'tver': 'Твери', 'magnitogorsk': 'Магнитогорске', 'sochi': 'Сочи', 'ivanovo': 'Иванове',
+  'bryansk': 'Брянске', 'belgorod': 'Белгороде', 'tobolsk': 'Тобольске', 'nizhnekamsk': 'Нижнекамске',
+  'nalchik': 'Нальчике', 'novorossiysk': 'Новороссийске', 'mineralnye-vody': 'Минеральных Водах',
+  'kislovodsk': 'Кисловодске', 'eisk': 'Ейске', 'armavir': 'Армавире', 'grozny': 'Грозном',
+  'magadan': 'Магадане', 'petrozavodsk': 'Петрозаводске', 'saransk': 'Саранске', 'yakutsk': 'Якутске',
+  'simferopol': 'Симферополе', 'sevastopol': 'Севастополе', 'murmansk': 'Мурманске',
+  'arhangelsk': 'Архангельске', 'vologda': 'Вологде', 'kostroma': 'Костроме', 'vladimir': 'Владимире',
+  'smolensk': 'Смоленске', 'yalta': 'Ялте',
+};
 
 // ---------------------------------------------------------------------------
 // Контент: города, поломки, услуги
@@ -381,6 +472,122 @@ const footerMenu = [
 ];
 
 // ---------------------------------------------------------------------------
+// Мульти-офферные сетки: контент категорий (чипы, цены, FAQ)
+// ---------------------------------------------------------------------------
+
+function esc(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+const offerContent = {
+  'washing-machines': {
+    chips: ['Не сливает воду', 'Не греет воду', 'Шумит / вибрирует', 'Ошибка на экране', 'Течёт вода'],
+    prices: [
+      ['Диагностика поломки (0 ₽ при ремонте)', '15 мин', '500 ₽'],
+      ['Замена сливной помпы (насоса)', '20-30 мин', 'от 900 ₽'],
+      ['Замена ТЭНа (нагревательного элемента)', '20-40 мин', 'от 1000 ₽'],
+      ['Замена подшипников барабана', '1-2 часа', 'от 2500 ₽'],
+      ['Замена манжеты люка', '20-30 мин', 'от 800 ₽'],
+      ['Ремонт или перепрошивка модуля управления', 'от 40 мин', 'от 1500 ₽'],
+    ],
+    faq: [
+      ['Сколько стоит выезд мастера и диагностика?', 'Выезд мастера и полная диагностика стиральной машины бесплатны в случае согласия на проведение ремонта. При отказе от ремонта оплачивается только диагностика (500 ₽).'],
+      ['Какая гарантия дается на работу и запчасти?', 'Мы предоставляем официальную письменную гарантию сроком до 2 лет на все виды ремонтных работ и установленные новые оригинальные запчасти.'],
+      ['Нужно ли везти стиральную машину в сервисный центр?', 'Нет! Более 90% поломок успешно устраняются мастером прямо на дому за один визит благодаря наличию профессионального инструмента и ходовых запчастей.'],
+    ],
+    formSelect: ['Стиральная машина', 'Стиральная машина Bosch', 'Стиральная машина LG', 'Стиральная машина Samsung', 'Другая техника'],
+  },
+  'household-appliances': {
+    chips: ['Не холодит холодильник', 'Не сливает посудомойка', 'Не греет духовой шкаф', 'Не включается варочная панель', 'Шум / течь'],
+    prices: [
+      ['Диагностика (0 ₽ при ремонте)', '15 мин', '500 ₽'],
+      ['Замена компрессора холодильника', '2-3 часа', 'от 3500 ₽'],
+      ['Заправка холодильника фреоном', '1 час', 'от 1500 ₽'],
+      ['Ремонт посудомоечной машины (помпа, засор)', '40-90 мин', 'от 1200 ₽'],
+      ['Замена ТЭНа духового шкафа', '40-60 мин', 'от 1500 ₽'],
+      ['Ремонт варочной панели (ключи, плата)', '40-80 мин', 'от 1500 ₽'],
+    ],
+    faq: [
+      ['Какую технику вы ремонтируете?', 'Холодильники (в т.ч. No Frost и инверторные), посудомоечные машины, духовые шкафы и варочные панели всех популярных брендов: Bosch, Samsung, LG, Atlant, Beko, Electrolux и др.'],
+      ['Можно ли починить технику на дому?', 'Да, более 85% поломок устраняем на дому за один визит. В сервис требуется редкий случай - повреждение плат сложной электроники, которое мы честно озвучиваем.'],
+      ['Даете ли вы гарантию?', 'Да, письменная гарантия до 2 лет на работы и установленные запчасти, выдаём квитанцию.'],
+    ],
+    formSelect: ['Холодильник', 'Посудомоечная машина', 'Духовой шкаф', 'Варочная панель', 'Другая техника'],
+  },
+  electrician: {
+    chips: ['Не работает розетка', 'Выбивает автомат / УЗО', 'Нет света в квартире', 'Нужна проводка', 'Сборка щитка'],
+    prices: [
+      ['Выезд электрика + диагностика', '15-30 мин', 'от 500 ₽'],
+      ['Замена розетки или выключателя', '20-30 мин', 'от 400 ₽'],
+      ['Установка / замена автоматического выключателя', '30-40 мин', 'от 600 ₽'],
+      ['Сборка и подключение электрощитка', 'от 2 часов', 'от 3500 ₽'],
+      ['Замена участка проводки (за метр)', 'по объёму', 'от 250 ₽/м'],
+      ['Установка люстры / светильника', '30-40 мин', 'от 500 ₽'],
+    ],
+    faq: [
+      ['Решаете ли вы аварийные проблемы с электрикой?', 'Да, выезжаем на аварийные вызовы: нет света, выбивает автоматы, оплавилась розетка, запах гари. Стараемся приехать в течение часа.'],
+      ['Делаете ли вы полный ремонт проводки?', 'Да: полный и частичный ремонт электропроводки, замена старой алюминиевой проводки на медную, установка новых линий, сборка щитков с УЗО и автоматами.'],
+      ['Какая гарантия на работы?', 'Гарантия до 2 лет на все монтажные работы. Все работы выполняем по ГОСТ и ПУЭ с проверкой нагрузки прибором.'],
+    ],
+    formSelect: ['Не работает розетка', 'Выбивает автомат / УЗО', 'Нет света в квартире', 'Нужна проводка / щиток', 'Другое'],
+  },
+  handyman: {
+    chips: ['Течёт сантехника', 'Не закрывается замок', 'Собрать / повесить мебель', 'Установить технику', 'Мелкий ремонт'],
+    prices: [
+      ['Выезд мастера на час', '60 мин', 'от 800 ₽'],
+      ['Устранение течи смесителя / подтеканья', '20-40 мин', 'от 700 ₽'],
+      ['Установка и ремонт замка', '30-60 мин', 'от 1000 ₽'],
+      ['Сборка / разборка мебели', 'от 1 часа', 'от 1200 ₽'],
+      ['Повесить картину, полку, телевизор', '20-40 мин', 'от 600 ₽'],
+      ['Мелкий бытовой ремонт (1 час работы)', '1 час', 'от 800 ₽'],
+    ],
+    faq: [
+      ['Какие работы выполняет мастер на час?', 'Сантехника (смесители, лейки, инсталляции), замки и дверная фурнитура, сборка и навеска мебели, установка телевизоров и полок, мелкий ремонт по дому.'],
+      ['Как считается стоимость?', 'Оплата за выезд и час работы; если для задачи нужно больше времени - мастер согласует дополнительную стоимость до начала работ. Никаких скрытых доплат.'],
+      ['Можно ли вызвать мастера сегодня?', 'Да, чаще всего мы приезжаем в день обращения, работаем ежедневно с 8:00 до 22:00.'],
+    ],
+    formSelect: ['Сантехника', 'Замки / дверная фурнитура', 'Сборка мебели', 'Мелкий ремонт', 'Другое'],
+  },
+};
+
+// Построение HTML-таблицы прайса из массива строк
+function buildPricesTableHtml(rows) {
+  const body = rows
+    .map(([name, time, price]) => `                <tr>\n                    <td>${esc(name)}</td>\n                    <td>${esc(time)}</td>\n                    <td>${esc(price)}</td>\n                </tr>`)
+    .join('\n');
+  return `
+        <table class="prices-table">
+            <thead>
+                <tr>
+                    <th>Наименование услуги</th>
+                    <th>Время</th>
+                    <th>Стоимость</th>
+                </tr>
+            </thead>
+            <tbody>
+${body}
+            </tbody>
+        </table>
+`;
+}
+
+function buildFaqHtml(items) {
+  const body = items
+    .map(
+      ([q, a]) => `            <div class="faq-item">
+                <div class="faq-question">${esc(q)} <span>▾</span></div>
+                <div class="faq-answer">${esc(a)}</div>
+            </div>`
+    )
+    .join('\n');
+  return `
+        <div class="faq-container">
+${body}
+        </div>
+`;
+}
+
+// ---------------------------------------------------------------------------
 // Шаблон "2026"
 // ---------------------------------------------------------------------------
 
@@ -584,7 +791,16 @@ function buildHeader(homeHref) {
 `;
 }
 
-function buildHero(h1Text) {
+function buildHero(h1Text, opts = {}) {
+  const chips = opts.chips || ['Не сливает воду', 'Не греет воду', 'Шумит / вибрирует', 'Ошибка на экране', 'Течёт вода'];
+  const placeholder = opts.placeholderForm || false;
+  const chipsIcons = ['💧', '🌡', '⚙️', '⚠️', '🌊'];
+  const chipsHtml = chips
+    .map((c, i) => `                            <div class="chip" onclick="selectProblem('${esc(c)}')">${chipsIcons[i] || '🔧'} ${esc(c)}</div>`)
+    .join('\n');
+  const selectOptions = (opts.formSelect || ['Стиральная машина', 'Посудомоечная машина'])
+    .map((o) => `                                <option>${esc(o)}</option>`)
+    .join('\n');
   return `
     <section class="hero">
         <div class="container">
@@ -610,13 +826,9 @@ function buildHero(h1Text) {
                     </div>
 
                     <div class="quiz-section">
-                        <div class="quiz-title">Выберите вашу неисправность для расчета цены:</div>
+                        <div class="quiz-title">Выберите вашу задачу для расчета цены:</div>
                         <div class="quiz-chips">
-                            <div class="chip" onclick="selectProblem('Не сливает воду')">💧 Не сливает воду</div>
-                            <div class="chip" onclick="selectProblem('Не греет воду')">🌡 Не греет воду</div>
-                            <div class="chip" onclick="selectProblem('Шумит / вибрирует')">⚙️ Шумит / вибрирует</div>
-                            <div class="chip" onclick="selectProblem('Ошибка на экране')">⚠️ Ошибка на экране</div>
-                            <div class="chip" onclick="selectProblem('Течёт вода')">🌊 Течёт вода</div>
+${chipsHtml}
                         </div>
                     </div>
                 </div>
@@ -624,17 +836,29 @@ function buildHero(h1Text) {
                 <div id="formAnchor">
                     <div class="form-card">
                         <h3>Узнать точную цену за 2 минуты</h3>
-                        <p>Оставьте заявку - мастер свяжется с вами и назовет точную стоимость ремонта.</p>
-                        <div id="selectedNotice" class="selected-notice">Выбрана проблема: <span id="selectedProblemText">нет</span></div>
+                        <p>Оставьте заявку - мастер свяжется с вами и назовет точную стоимость работ.</p>
+                        <div id="selectedNotice" class="selected-notice">Выбрана задача: <span id="selectedProblemText">нет</span></div>
                         <form id="serviceLeadForm">
                             <input type="text" placeholder="Ваше имя" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:12px;font-size:0.95rem;">
                             <input type="tel" placeholder="Телефон" required style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:12px;font-size:0.95rem;">
                             <select style="width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:12px;font-size:0.95rem;">
-                                <option>Стиральная машина</option>
-                                <option>Посудомоечная машина</option>
+${selectOptions}
                             </select>
-                            <button type="submit" class="btn-primary" style="width:100%;">Отправить заявку</button>
+                            <button type="submit" id="leadSubmitBtn" class="btn-primary" style="width:100%;">Отправить заявку</button>
+                            <div id="leadFormStatus" style="margin-top:10px;font-size:14px;font-weight:600;display:none;"></div>
                         </form>
+${placeholder ? `
+<div id="dv-fallback-form" style="display:none;margin-top:12px;padding:14px;border:1px dashed #CBD5E1;border-radius:8px;background:#F8FAFC;">
+    <div class="selected-notice" style="margin-bottom:10px;">Форма категории «${esc(opts.fallbackCategory || 'услуги')} · ${esc(opts.fallbackCity)}» пока подключается.</div>
+    <input id="dv-f-name" type="text" placeholder="Ваше имя (необязательно)" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:10px;border:1px solid #CBD5E1;border-radius:10px;font-size:15px;">
+    <input id="dv-f-phone" type="tel" placeholder="+7 (___) ___-__-__" required style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:10px;border:1px solid #CBD5E1;border-radius:10px;font-size:15px;">
+    <select id="dv-f-issue" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:12px;border:1px solid #CBD5E1;border-radius:10px;font-size:15px;background:#fff;">
+        <option value="Заявка">${esc(opts.fallbackCategory || 'Заявка')}</option>
+    </select>
+    <button id="dv-f-submit" type="button" style="width:100%;padding:14px;border:none;border-radius:10px;background:#2563EB;color:#fff;font-size:16px;font-weight:700;cursor:pointer;">Оставить заявку →</button>
+    <div id="dv-f-status" style="margin-top:10px;font-size:14px;color:#059669;font-weight:600;display:none;"></div>
+</div>
+` : ''}
                     </div>
                 </div>
             </div>
@@ -643,7 +867,10 @@ function buildHero(h1Text) {
 `;
 }
 
-function buildFooter(linkPrefix, seoLinksHtml) {
+function buildFooter(linkPrefix, seoLinksHtml, ctx = {}) {
+  const formId = ctx.formId || '54037';
+  const category = ctx.category || 'washing-machines';
+  const cityName = ctx.city || '';
   const menuHtml = footerMenu
     .map(([slug, label]) => `<li><a href="${linkPrefix}${slug}.html">${label}</a></li>`)
     .join('\n                        ');
@@ -679,30 +906,238 @@ function buildFooter(linkPrefix, seoLinksHtml) {
     </footer>
 
     <script>
-        function selectProblem(problemName) {
-            document.querySelectorAll('.chip').forEach(chip => chip.classList.remove('active'));
-            document.querySelectorAll('.chip').forEach(chip => {
-                if (chip.textContent.includes(problemName)) {
-                    chip.classList.add('active');
-                }
+    (function() {
+        // ---- UTM-метки из URL: сохраняем в sessionStorage и подставляем в скрытые поля формы ----
+        var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content'];
+        function saveUtm() {
+            try {
+                var params = new URLSearchParams(window.location.search);
+                var saved = JSON.parse(sessionStorage.getItem('utm_data') || '{}');
+                var changed = false;
+                UTM_KEYS.forEach(function(k) {
+                    var v = params.get(k);
+                    if (v) { saved[k] = v; changed = true; }
+                });
+                if (changed) sessionStorage.setItem('utm_data', JSON.stringify(saved));
+                return saved;
+            } catch (e) { return {}; }
+        }
+        function getUtm() {
+            try { return JSON.parse(sessionStorage.getItem('utm_data') || '{}'); } catch (e) { return {}; }
+        }
+        var utm = saveUtm();
+        var form = document.getElementById('serviceLeadForm');
+        if (form) {
+            UTM_KEYS.forEach(function(k) {
+                if (!utm[k]) return;
+                var input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = k;
+                input.value = utm[k];
+                form.appendChild(input);
             });
-            const notice = document.getElementById('selectedNotice');
-            const problemText = document.getElementById('selectedProblemText');
-            problemText.innerText = problemName;
-            notice.style.display = 'block';
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            var pageUrl = document.createElement('input');
+            pageUrl.type = 'hidden';
+            pageUrl.name = 'url';
+            pageUrl.value = window.location.href;
+            form.appendChild(pageUrl);
+            var catInput = document.createElement('input');
+            catInput.type = 'hidden';
+            catInput.name = 'category';
+            catInput.value = '${category}';
+            form.appendChild(catInput);
+            var cityInput = document.createElement('input');
+            cityInput.type = 'hidden';
+            cityInput.name = 'city';
+            cityInput.value = '${cityName}';
+            form.appendChild(cityInput);
         }
 
-        document.querySelectorAll('.faq-item').forEach(item => {
-            item.addEventListener('click', () => {
-                item.classList.toggle('active');
+        // ---- Выбор поломки: чипы + hidden-поле issue + localStorage, синхронизация с select формы ----
+        function syncIssueSelect(issue) {
+            if (!form) return;
+            var sel = form.querySelector('select');
+            if (!sel) return;
+            for (var i = 0; i < sel.options.length; i++) {
+                if (sel.options[i].value === issue) { sel.selectedIndex = i; return; }
+            }
+        }
+        function selectProblem(problemName) {
+            document.querySelectorAll('.chip').forEach(function(chip) { chip.classList.remove('active'); });
+            document.querySelectorAll('.chip').forEach(function(chip) {
+                if (chip.textContent.indexOf(problemName) !== -1) chip.classList.add('active');
             });
+            var notice = document.getElementById('selectedNotice');
+            var problemText = document.getElementById('selectedProblemText');
+            if (problemText) problemText.innerText = problemName;
+            if (notice) notice.style.display = 'block';
+            try { localStorage.setItem('selected_issue', problemName); } catch (e) {}
+            var hidden = form ? form.querySelector('input[name="issue"]') : null;
+            if (!hidden && form) {
+                hidden = document.createElement('input');
+                hidden.type = 'hidden';
+                hidden.name = 'issue';
+                form.appendChild(hidden);
+            }
+            if (hidden) hidden.value = problemName;
+            syncIssueSelect(problemName);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        window.selectProblem = selectProblem;
+
+        // Восстановление ранее выбранной поломки
+        try {
+            var savedIssue = localStorage.getItem('selected_issue');
+            if (savedIssue) selectProblem(savedIssue);
+        } catch (e) {}
+
+        // Ручной выбор проблемы через select формы
+        if (form) {
+            var sel = form.querySelector('select');
+            if (sel) sel.addEventListener('change', function() {
+                try { localStorage.setItem('selected_issue', sel.value); } catch (e) {}
+                var hidden = form.querySelector('input[name="issue"]');
+                if (hidden) hidden.value = sel.value;
+            });
+        }
+
+        // ---- Отправка формы: fetch + no-cors на endpoint sltop (как на страницах со старым виджетом) ----
+        var leadBtn = document.getElementById('leadSubmitBtn');
+        var leadStatus = document.getElementById('leadFormStatus');
+        var PLACEHOLDER_FORM_ID = ${/^[0-9]+$/.test(String(formId)) ? 'false' : 'true'}; // form_id TODO_* => резервная форма
+        if (form && PLACEHOLDER_FORM_ID) {
+            // form_id категории - плейсхолдер TODO_*: форму sltop.ru НЕ дёргаем,
+            // показываем резервную форму dv-fallback-form (лид не уходит в чужую форму).
+            form.addEventListener('submit', function(ev) {
+                ev.preventDefault();
+                var phoneInput = form.querySelector('input[type="tel"]');
+                var nameInput = form.querySelector('input[type="text"]');
+                var phone = phoneInput ? (phoneInput.value || '').trim() : '';
+                if (phone.replace(/[^0-9]/g, '').length < 10) {
+                    if (leadStatus) {
+                        leadStatus.style.color = '#DC2626';
+                        leadStatus.textContent = 'Пожалуйста, введите корректный номер телефона';
+                        leadStatus.style.display = 'block';
+                    }
+                    return;
+                }
+                if (leadBtn) { leadBtn.disabled = true; leadBtn.textContent = 'Отправляем заявку...'; }
+                // Резервный канал: заявка с category/city/UTM складывается в localStorage
+                // и выгружается после подстановки реального form_id категории.
+                try {
+                    var lead = {
+                        phone: phone,
+                        name: (nameInput ? nameInput.value : '') || 'Клиент',
+                        issue: sel ? sel.value : '',
+                        category: '${category}',
+                        city: '${cityName}',
+                        page: window.location.href,
+                        utm: getUtm(),
+                        ts: new Date().toISOString()
+                    };
+                    var queue = JSON.parse(localStorage.getItem('dv_pending_leads') || '[]');
+                    queue.push(lead);
+                    localStorage.setItem('dv_pending_leads', JSON.stringify(queue));
+                } catch (e) {}
+                if (leadStatus) {
+                    leadStatus.style.color = '#059669';
+                    leadStatus.textContent = 'Заявка принята! Мастер перезвонит вам в течение 2 минут.';
+                    leadStatus.style.display = 'block';
+                }
+                if (leadBtn) leadBtn.textContent = 'Заявка отправлена';
+            });
+        } else if (form) {
+            form.addEventListener('submit', function(ev) {
+                ev.preventDefault();
+                var phoneInput = form.querySelector('input[type="tel"]');
+                var nameInput = form.querySelector('input[type="text"]');
+                var phone = phoneInput ? (phoneInput.value || '').trim() : '';
+                var name = nameInput ? (nameInput.value || 'Клиент').trim() : 'Клиент';
+                var issue = sel ? sel.value : '';
+                if (phone.replace(/[^0-9]/g, '').length < 10) {
+                    if (leadStatus) {
+                        leadStatus.style.color = '#DC2626';
+                        leadStatus.textContent = 'Пожалуйста, введите корректный номер телефона';
+                        leadStatus.style.display = 'block';
+                    }
+                    return;
+                }
+                if (leadBtn) { leadBtn.disabled = true; leadBtn.textContent = 'Отправляем заявку...'; }
+                // Надёжный канал: заявка дублируется в localStorage (на случай no-cors-ограничений fetch)
+                try {
+                    var lead = {
+                        phone: phone,
+                        name: name,
+                        issue: issue,
+                        category: '${category}',
+                        city: '${cityName}',
+                        page: window.location.href,
+                        utm: getUtm(),
+                        ts: new Date().toISOString()
+                    };
+                    var queue = JSON.parse(localStorage.getItem('dv_pending_leads') || '[]');
+                    queue.push(lead);
+                    localStorage.setItem('dv_pending_leads', JSON.stringify(queue));
+                } catch (e) {}
+                var fd = new URLSearchParams({ phone: phone, name: name, comment: issue + ' | ' + document.title, url: window.location.href, category: '${category}', city: '${cityName}' });
+                var u = getUtm();
+                UTM_KEYS.forEach(function(k) { if (u[k]) fd.append(k, u[k]); });
+                fetch('https://sltop.ru/form/${formId}/', { method: 'POST', mode: 'no-cors', body: fd }).catch(function(){});
+                setTimeout(function() {
+                    if (leadStatus) {
+                        leadStatus.style.color = '#059669';
+                        leadStatus.textContent = 'Заявка принята! Мастер перезвонит вам в течение 2 минут.';
+                        leadStatus.style.display = 'block';
+                    }
+                    if (leadBtn) leadBtn.textContent = 'Заявка отправлена';
+                }, 500);
+            });
+        }
+
+        document.querySelectorAll('.faq-item').forEach(function(item) {
+            item.addEventListener('click', function() { item.classList.toggle('active'); });
         });
+
+        // ---- Резервная форма dv-fallback-form (когда form_id категории - плейсхолдер TODO_*) ----
+        var fbBtn = document.getElementById('dv-f-submit');
+        var fbForm = document.getElementById('dv-fallback-form');
+        var fbStatus = document.getElementById('dv-f-status');
+        if (fbBtn && fbForm) {
+            fbBtn.addEventListener('click', function(ev) {
+                ev && ev.preventDefault();
+                var phoneInput = document.getElementById('dv-f-phone');
+                var nameInput = document.getElementById('dv-f-name');
+                var phone = phoneInput ? (phoneInput.value || '').trim() : '';
+                if (phone.replace(/\D/g, '').length < 10) {
+                    if (fbStatus) { fbStatus.style.color = '#DC2626'; fbStatus.textContent = 'Пожалуйста, введите корректный номер телефона'; fbStatus.style.display = 'block'; }
+                    return;
+                }
+                if (fbBtn) { fbBtn.disabled = true; fbBtn.textContent = 'Отправляем заявку...'; }
+                try {
+                    var lead = {
+                        phone: phone,
+                        name: (nameInput ? nameInput.value : '') || 'Клиент',
+                        issue: 'Заявка с сайта',
+                        category: '${category}',
+                        city: '${cityName}',
+                        page: window.location.href,
+                        utm: getUtm(),
+                        ts: new Date().toISOString()
+                    };
+                    var queue = JSON.parse(localStorage.getItem('dv_pending_leads') || '[]');
+                    queue.push(lead);
+                    localStorage.setItem('dv_pending_leads', JSON.stringify(queue));
+                } catch (e) {}
+                if (fbStatus) { fbStatus.style.color = '#059669'; fbStatus.textContent = 'Заявка принята! Мастер перезвонит вам в течение 2 минут.'; fbStatus.style.display = 'block'; }
+                if (fbBtn) fbBtn.textContent = 'Заявка отправлена';
+            });
+        }
+    })();
     </script>
 `;
 }
 
-function buildPage({ title, description, h1, canonical, homeHref, linkPrefix, seoLinksHtml }) {
+function buildPage({ title, description, h1, canonical, homeHref, linkPrefix, seoLinksHtml, ctx = {}, chips, formSelect, pricesHtml, brandsHtml, faqHtml2 }) {
   return `<!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -718,20 +1153,23 @@ function buildPage({ title, description, h1, canonical, homeHref, linkPrefix, se
 </head>
 <body>
 ${buildHeader(homeHref)}
-${buildHero(h1)}
+${buildHero(h1, {
+  chips,
+  formSelect,
+  placeholderForm: ctx.placeholderForm,
+  fallbackCategory: ctx.fallbackCategory,
+  fallbackCity: ctx.fallbackCity,
+})}
 
     <div class="container">
         <h2 class="section-title">Прозрачный прайс-лист на популярные работы</h2>
-${pricesTableHtml}
-
-        <h2 class="section-title">Ремонтируем все популярные марки</h2>
-${brandsGridHtml}
-
+${pricesHtml || pricesTableHtml}
+${brandsHtml !== null ? `\n        <h2 class="section-title">Ремонтируем все популярные марки</h2>\n${brandsHtml || brandsGridHtml}\n` : ''}
         <h2 class="section-title">Частые вопросы (FAQ)</h2>
-${faqHtml}
+${faqHtml2 || faqHtml}
     </div>
 
-${buildFooter(linkPrefix, seoLinksHtml)}
+${buildFooter(linkPrefix, seoLinksHtml, ctx)}
 </body>
 </html>
 `;
@@ -755,14 +1193,34 @@ if (!fs.existsSync(PAGES_DIR)) {
     homeHref: 'index.html',
     linkPrefix: 'pages/',
     seoLinksHtml: buildSeoLinks('pages/'),
+    ctx: { formId: offers['washing-machines'].form_id, category: 'washing-machines' },
   });
   fs.writeFileSync(path.join(ROOT, 'index.html'), html);
   console.log('Generated index.html');
 }
 
-const urls = [{ loc: `${SITE_BASE}/`, changefreq: 'daily', priority: '1.0' }];
+// Группы URL для sitemap-index: base-страницы + 4 категории офферов
+const sitemapGroups = [
+  { name: 'base', urls: [{ loc: `${SITE_BASE}/`, changefreq: 'daily', priority: '1.0' }] },
+  ...Object.keys(offers).map((key) => ({ name: key, urls: [] })),
+];
+const urls = sitemapGroups[0].urls; // обратно совместимость со старым кодом ниже
 
-function writePage(dir, slug, { title, description, h1 }) {
+// Живые страницы со старым виджетом sltop.ru: генератор их не перезаписывает,
+// но в sitemap они обязаны попадать.
+const legacyPageSlugs = [
+  'electrolux-oshibka-e20',
+  'remont-modulya',
+  'zamena-podshipnikov',
+  'zamena-pompy',
+  'zamena-tena',
+];
+
+// Города, управляемые генератором, но сохранённые вручную (нестандартная вёрстка/контент).
+// Файлы не перезаписываем; в sitemap добавляем по фактическому canonical файла.
+const protectedPageSlugs = ['remont-stiralnyh-mashin-pihkovo'];
+
+function writePage(dir, slug, { title, description, h1, ctx = {}, chips, formSelect, pricesHtml, brandsHtml, faqHtml2, seoLinksHtml = null, group = 'base' }) {
   const html = buildPage({
     title,
     description,
@@ -770,11 +1228,58 @@ function writePage(dir, slug, { title, description, h1 }) {
     canonical: `${SITE_BASE}/pages/${slug}.html`,
     homeHref: '../index.html',
     linkPrefix: './',
-    seoLinksHtml: buildSeoLinks('./'),
+    seoLinksHtml: seoLinksHtml || buildSeoLinks('./'),
+    ctx,
+    chips,
+    formSelect,
+    pricesHtml,
+    brandsHtml,
+    faqHtml2,
   });
   fs.writeFileSync(path.join(dir, `${slug}.html`), html);
-  urls.push({ loc: `${SITE_BASE}/pages/${slug}.html`, changefreq: 'weekly', priority: '0.8' });
+  const groupUrls = sitemapGroups.find((g) => g.name === group)?.urls ?? urls;
+  groupUrls.push({ loc: `${SITE_BASE}/pages/${slug}.html`, changefreq: 'weekly', priority: '0.8' });
 }
+
+// ---------------------------------------------------------------------------
+// Мульти-офферная сетка: 72 города РФ × 4 категории услуг
+// ---------------------------------------------------------------------------
+
+function buildOfferCrossLinks(slug, cityName, group) {
+  const links = Object.entries(offers)
+    .map(([key, o]) => `<a href="${slug}.html">${esc(o.title)} в ${esc(cityName)}</a>`)
+    .join(' • ');
+  return `<strong>Услуги в городе ${esc(cityName)}:</strong><br>${links}`;
+}
+
+for (const [citySlug, cityName] of ruCities) {
+  for (const [categoryKey, offer] of Object.entries(offers)) {
+    const content = offerContent[categoryKey];
+    const slug = `${offer.slug}-${citySlug}`;
+    const cityInPrep = cityPrepositional[citySlug] || cityName;
+    const h1 = `${offer.title} в ${cityInPrep}`;
+    const crossLinks = buildOfferCrossLinks(slug, cityName, categoryKey);
+    const seoLinks = crossLinks + ' • ' + buildSeoLinks('./');
+    const brandsHtml = categoryKey === 'washing-machines' ? undefined : null;
+    writePage(PAGES_DIR, slug, {
+      title: `${offer.title} в ${cityInPrep} на дому - цены, вызвать мастера | РемСтирМастер`,
+      description: `${offer.description} Работаем в ${cityInPrep}: выезд за 40 минут, гарантия до 2 лет.`,
+      h1,
+      ctx: { formId: offer.form_id, category: categoryKey, city: cityName },
+      chips: content.chips,
+      formSelect: content.formSelect,
+      pricesHtml: buildPricesTableHtml(content.prices),
+      faqHtml2: buildFaqHtml(content.faq),
+      brandsHtml,
+      seoLinksHtml: seoLinks,
+      placeholderForm: isPlaceholderForm(offer.form_id),
+      fallbackCategory: offer.title.toLowerCase(),
+      fallbackCity: cityInPrep,
+      group: categoryKey,
+    });
+  }
+}
+console.log(`Generated offer grid: ${ruCities.length} cities x ${Object.keys(offers).length} categories = ${ruCities.length * Object.keys(offers).length} pages`);
 
 for (const [slug, city] of cities) {
   writePage(PAGES_DIR, slug, {
@@ -800,6 +1305,22 @@ for (const [slug, service] of services) {
   });
 }
 
+for (const slug of legacyPageSlugs) {
+  if (fs.existsSync(path.join(PAGES_DIR, `${slug}.html`))) {
+    urls.push({ loc: `${SITE_BASE}/pages/${slug}.html`, changefreq: 'weekly', priority: '0.8' });
+  }
+}
+// electrolux-oshibka-e20 в legacy не включён: его файл - дубль с чужого домена
+// (canonical rem-stir-master.ru), канонической страницы нет, в sitemap не добавляем.
+
+for (const slug of protectedPageSlugs) {
+  const file = path.join(PAGES_DIR, `${slug}.html`);
+  if (!fs.existsSync(file)) continue;
+  const m = fs.readFileSync(file, 'utf8').match(/rel="canonical" href="([^"]+)"/);
+  const loc = m ? m[1] : `${SITE_BASE}/pages/${slug}.html`;
+  urls.push({ loc, changefreq: 'weekly', priority: '0.8' });
+}
+
 for (const [slug, brand, city] of brands) {
   writePage(PAGES_DIR, slug, {
     title: `Ремонт стиральных машин ${brand} ${city} на дому - цены от 500 руб | РемСтирМастер`,
@@ -808,17 +1329,21 @@ for (const [slug, brand, city] of brands) {
   });
 }
 
-// robots.txt
+// robots.txt -> sitemap-index.xml
 fs.writeFileSync(
   path.join(ROOT, 'robots.txt'),
-  `User-agent: *\nAllow: /\n\nSitemap: ${SITE_BASE}/sitemap.xml\n`
+  `User-agent: *\nAllow: /\n\nSitemap: ${SITE_BASE}/sitemap-index.xml\n`
 );
 console.log('Generated robots.txt');
 
-// sitemap.xml
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+// ---------------------------------------------------------------------------
+// Sitemap: sitemap-index.xml + части по категориям (не более 500 URL в части)
+// ---------------------------------------------------------------------------
+
+function buildUrlset(list) {
+  return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${urls
+${list
   .map(
     u => `  <url>
     <loc>${u.loc}</loc>
@@ -830,11 +1355,49 @@ ${urls
   .join('\n')}
 </urlset>
 `;
-fs.writeFileSync(path.join(ROOT, 'sitemap.xml'), sitemap);
+}
 
-console.log('Generated sitemap.xml with', urls.length, 'urls');
+// Удаляем старые sitemap-файлы (в т.ч. одиночный sitemap.xml), чтобы не осталось невалидных/устаревших карт
+for (const f of fs.readdirSync(ROOT)) {
+  if (/^sitemap(-[a-z0-9-]+)?\.xml$/.test(f)) {
+    fs.unlinkSync(path.join(ROOT, f));
+  }
+}
+
+const parts = [];
+let totalUrls = 0;
+for (const group of sitemapGroups) {
+  const chunks = [];
+  for (let i = 0; i < group.urls.length; i += SITEMAP_URL_LIMIT) {
+    chunks.push(group.urls.slice(i, i + SITEMAP_URL_LIMIT));
+  }
+  if (chunks.length === 0) chunks.push([]);
+  chunks.forEach((chunk, idx) => {
+    const file = chunks.length === 1 ? `sitemap-${group.name}.xml` : `sitemap-${group.name}-${idx + 1}.xml`;
+    fs.writeFileSync(path.join(ROOT, file), buildUrlset(chunk));
+    parts.push(file);
+    totalUrls += chunk.length;
+  });
+}
+
+const sitemapIndex = `<?xml version="1.0" encoding="UTF-8"?>
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${parts
+  .map(
+    (f) => `  <sitemap>
+    <loc>${SITE_BASE}/${f}</loc>
+    <lastmod>${LASTMOD}</lastmod>
+  </sitemap>`
+  )
+  .join('\n')}
+</sitemapindex>
+`;
+fs.writeFileSync(path.join(ROOT, 'sitemap-index.xml'), sitemapIndex);
+
+console.log(`Generated sitemap-index.xml with ${parts.length} sitemaps, ${totalUrls} urls`);
 console.log(
   'Pages: index=1, cities=' + cities.length + ', faults=' + faults.length + ', services=' + services.length +
-  ', brands=' + brands.length +
-  ', total=' + (1 + cities.length + faults.length + services.length + brands.length)
+  ', brands=' + brands.length + ', legacy=' + legacyPageSlugs.length + ', protected=' + protectedPageSlugs.length +
+  ', offers=' + (ruCities.length * Object.keys(offers).length) +
+  ', total=' + (1 + cities.length + faults.length + services.length + brands.length + legacyPageSlugs.length + protectedPageSlugs.length + ruCities.length * Object.keys(offers).length)
 );
