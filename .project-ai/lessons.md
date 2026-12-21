@@ -17,3 +17,5 @@ Edit or delete lines freely; every new task starts by reading this file.
 - ServiceLead widget CSS lives in `commonStyle` in `generate_site.cjs` and must be mirrored in `index.html`'s `<style>`, since the generator regenerates `index.html` on every run.
 - Override lk.newapi.ru widget styles via `#formAnchor [id^="sltop_form_placeholder_"]` selectors with `!important` (fixes black background and merged text).
 - `node generate_site.cjs` is idempotent and rewrites ~500 pages; all template/CSS changes belong in the generator, never in generated HTML directly.
+- `offers` (from data/offers.json) holds only form config (title/slug/form_id/description); real page content (chips, prices, brands, faq) lives in the `offerContent` object inside generate_site.cjs — always iterate `offerContent` when building category content panels, not `offers`.
+- `node generate_site.cjs` is idempotent and rewrites ~500 pages on every run, so direct edits to index.html or any pages/*.html are lost; all template/CSS/JS changes must go into generate_site.cjs.
