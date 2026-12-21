@@ -2,127 +2,372 @@
 <urlset xmlns="http://sitemaps.org">
   <url>
     <loc>https://rem-stir-master.github.io/</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>1.0</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/ariston-oshibka-f01.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/ariston-oshibka-f05.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/ariston-techet-snizu.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/bosch-migayut-indikatory.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/bosch-ne-otkryvaetsya-lyuk.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/bosch-oshibka-e17.html</loc>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/bosch-oshibka-e18.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/bosch-oshibka-f18.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/bosch-oshibka-f21.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/chekhov.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/dmitrov.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/dolgoprudny.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/dubna.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/egoryevsk.html</loc>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/electolux-oshibka-e20.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/electrolux-oshibka-e10.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/electrolux-oshibka-e20.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/electrolux-oshibka-e40.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/elektrostal.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/fryazino.html</loc>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/gremit-pri-otzhime.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/indesit-gudit-pri-otzhime.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/indesit-oshibka-f01.html</loc>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/indesit-oshibka-f05.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/indesit-oshibka-f08.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/ivanteevka.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/klin.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/kolomna.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/lg-ne-otzhimaet.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/lg-oshibka-de.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/lg-oshibka-le.html</loc>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/lg-oshibka-oe.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/lg-oshibka-ue.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/lobnya.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/naro-fominsk.html</loc>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/ne-greet-vodu.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/ne-slivaet-vodu.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/noginsk.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/orekhovo-zuevo.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/pavlovsky-posad.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/ramenskoe.html</loc>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/remont-modulya.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/remont-stiralnyh-mashin-balashiha.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/remont-stiralnyh-mashin-domodedovo.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/remont-stiralnyh-mashin-himki.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/remont-stiralnyh-mashin-korolev.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/remont-stiralnyh-mashin-krasnogorsk.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/remont-stiralnyh-mashin-lubercy.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/remont-stiralnyh-mashin-mytischi.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/remont-stiralnyh-mashin-odincovo.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/remont-stiralnyh-mashin-podolsk.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/remont-stiralnyh-mashin-pushkino.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/reutov.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/samsung-ne-greet-vodu.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/samsung-oshibka-4e.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/samsung-oshibka-5e.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/samsung-oshibka-de.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/samsung-oshibka-he1.html</loc>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/samsung-oshibka-ue.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/sergiev-posad.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/serpukhov.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/shchelkovo.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/solnechnogorsk.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/stiralnaya-mashina-byot-tokom.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/stupino.html</loc>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/techet-voda.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/vidnoe.html</loc>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/zamena-podshipnikov.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/zamena-pompy.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://rem-stir-master.github.io/pages/zamena-tena.html</loc>
-    <lastmod>2026-12-20</lastmod>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/zanussi-ne-slivaet-vodu.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/zelenograd.html</loc>
+    <lastmod>2026-12-21</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://rem-stir-master.github.io/pages/zhukovsky.html</loc>
+    <lastmod>2026-12-21</lastmod>
     <priority>0.8</priority>
   </url>
 </urlset>
