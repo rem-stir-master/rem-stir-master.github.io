@@ -344,11 +344,15 @@
         var cat = document.querySelector('.category-tab[data-category="' + key + '"]');
         var formId = cat ? cat.getAttribute('data-formid') : activeFormId;
         var containerId = 'sltop_form_placeholder_' + formId;
+        // Удалить все дубликаты контейнеров формы и лишние блоки .form-card,
+        // чтобы на странице всегда был ровно 1 активный блок формы.
+        var anchor = document.getElementById('formAnchor');
+        document.querySelectorAll('#formAnchor [id^="sltop_form_placeholder_"]').forEach(function(el) { el.remove(); });
+        document.querySelectorAll('#formAnchor .form-card').forEach(function(el, i) { if (i > 0) el.remove(); });
         var ph = document.getElementById(containerId);
         if (!ph) {
             ph = document.createElement('div');
             ph.id = containerId;
-            var anchor = document.getElementById('formAnchor');
             var fb = document.getElementById('dv-fallback-form');
             if (fb && fb.parentNode) {
                 fb.parentNode.insertBefore(ph, fb);

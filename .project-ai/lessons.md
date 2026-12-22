@@ -22,3 +22,6 @@ Edit or delete lines freely; every new task starts by reading this file.
 - `node generate_site.cjs` is the only build step; `qa-check.mjs` does not exist, so QA must be verified manually after each run.
 - Category switching relies on `<button type="button" data-category="...">` tabs and an inline `CATEGORY_CONTENT` JSON object that `setCategory` re-renders via `innerHTML`; do not change these selectors without updating `setCategory`.
 - All generated `index.html` and `pages/*.html` files are overwritten idempotently by the generator; template/CSS/JS changes must go only into `generate_site.cjs`, never into generated HTML directly.
+- Generated pages’ client IIFE must seed `activeCategory`/`activeFormId` from server options, otherwise `setCategory is not defined` and the 4 category tabs break.
+- `anchor.insertBefore(ph, fb.nextSibling)` fails because `dv-fallback-form` lives inside `.form-card`, not `#formAnchor`; use `fb.parentNode.insertBefore(ph, fb)` instead.
+- `npx playwright` (v1.66.1) runs headless checks against local `file:///.../index.html`; capture JS errors with `page.on('pageerror')`.
