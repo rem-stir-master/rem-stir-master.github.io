@@ -475,6 +475,41 @@ function esc(s) {
 }
 
 const offerContent = {
+  'all': {
+    chips: [
+      'Не сливает воду', 'Не греет воду', 'Шумит / вибрирует', 'Ошибка на экране', 'Течёт вода',
+      'Не холодит холодильник', 'Не сливает посудомойка', 'Не греет духовой шкаф', 'Не включается варочная панель', 'Шум / течь',
+      'Не работает розетка', 'Выбивает автомат / УЗО', 'Нет света в квартире', 'Нужна проводка', 'Сборка щитка',
+      'Течёт сантехника', 'Не закрывается замок', 'Собрать / повесить мебель', 'Установить технику', 'Мелкий ремонт',
+    ],
+    icons: [
+      '💧','🌡','⚙️','⚠️','🌊',
+      '❄️','🍽','🔥','🍳','⚡',
+      '🔌','⚡','💡','🏠','🔧',
+      '🚰','🔒','🪑','📺','🔧',
+    ],
+    brands: ['Bosch', 'Samsung', 'LG', 'Electrolux', 'ABB', 'Schneider Electric', 'Legrand', 'Grohe', 'Hansgrohe', 'Blum'],
+    prices: [
+      ['Диагностика поломки (0 ₽ при ремонте)', '15 мин', '500 ₽', 'Стиральные машины'],
+      ['Замена сливной помпы (насоса)', '20-30 мин', 'от 900 ₽', 'Стиральные машины'],
+      ['Замена ТЭНа (нагревательного элемента)', '20-40 мин', 'от 1000 ₽', 'Стиральные машины'],
+      ['Диагностика (0 ₽ при ремонте)', '15 мин', '500 ₽', 'Холодильник / посудомойка'],
+      ['Замена компрессора холодильника', '2-3 часа', 'от 3500 ₽', 'Холодильник / посудомойка'],
+      ['Ремонт посудомоечной машины (помпа, засор)', '40-90 мин', 'от 1200 ₽', 'Холодильник / посудомойка'],
+      ['Выезд электрика + диагностика', '15-30 мин', 'от 500 ₽', 'Электрика'],
+      ['Замена розетки или выключателя', '20-30 мин', 'от 400 ₽', 'Электрика'],
+      ['Установка / замена автоматического выключателя', '30-40 мин', 'от 600 ₽', 'Электрика'],
+      ['Выезд мастера на час', '60 мин', 'от 800 ₽', 'Сантехника / мелкий ремонт'],
+      ['Устранение течи смесителя / подтеканья', '20-40 мин', 'от 700 ₽', 'Сантехника / мелкий ремонт'],
+      ['Сборка / разборка мебели', 'от 1 часа', 'от 1200 ₽', 'Сантехника / мелкий ремонт'],
+    ],
+    faq: [
+      ['Сколько стоит выезд мастера и диагностика?', 'Выезд мастера и полная диагностика бесплатны в случае согласия на проведение ремонта. При отказе от ремонта оплачивается только диагностика (500 ₽).'],
+      ['Какая гарантия дается на работу и запчасти?', 'Мы предоставляем официальную письменную гарантию сроком до 2 лет на все виды ремонтных работ и установленные новые оригинальные запчасти.'],
+      ['Приезжает ли мастер на дом для ремонта крупной бытовой техники?', 'Да, мастер выезжает на дом и ремонтирует крупную бытовую технику (холодильники, стиральные и посудомоечные машины, духовые шкафы) прямо у вас. Более 85% поломок устраняем за один визит. Выезд за 40 минут, гарантия до 2 лет.'],
+    ],
+    formSelect: ['Стиральная машина', 'Холодильник', 'Розетка / автомат', 'Смеситель / замок', 'Сборка мебели', 'Другое'],
+  },
   'washing-machines': {
     chips: ['Не сливает воду', 'Не греет воду', 'Шумит / вибрирует', 'Ошибка на экране', 'Течёт вода'],
     icons: ['💧', '🌡', '⚙️', '⚠️', '🌊'],
@@ -490,7 +525,7 @@ const offerContent = {
     faq: [
       ['Сколько стоит выезд мастера и диагностика?', 'Выезд мастера и полная диагностика стиральной машины бесплатны в случае согласия на проведение ремонта. При отказе от ремонта оплачивается только диагностика (500 ₽).'],
       ['Какая гарантия дается на работу и запчасти?', 'Мы предоставляем официальную письменную гарантию сроком до 2 лет на все виды ремонтных работ и установленные новые оригинальные запчасти.'],
-      ['Нужно ли везти стиральную машину в сервисный центр?', 'Нет! Более 90% поломок успешно устраняются мастером прямо на дому за один визит благодаря наличию профессионального инструмента и ходовых запчастей.'],
+      ['Приезжает ли мастер на дом для ремонта крупной бытовой техники?', 'Да, мастер выезжает на дом и ремонтирует крупную бытовую технику (холодильники, стиральные и посудомоечные машины, духовые шкафы) прямо у вас. Более 85% поломок устраняем за один визит. Выезд за 40 минут, гарантия до 2 лет.'],
     ],
     formSelect: ['Стиральная машина', 'Стиральная машина Bosch', 'Стиральная машина LG', 'Стиральная машина Samsung', 'Другая техника'],
   },
@@ -555,10 +590,17 @@ const offerContent = {
   },
 };
 
-// Построение HTML-таблицы прайса из массива строк
+// Построение HTML-таблицы прайса из массива строк.
+// Поддерживает строки [name, time, price] и [name, time, price, category] (панель «Все услуги»).
 function buildPricesTableHtml(rows) {
+  const hasCategory = rows.length > 0 && rows[0].length === 4;
+  const headerCat = hasCategory ? '<th>Категория</th>' : '';
   const body = rows
-    .map(([name, time, price]) => `                <tr>\n                    <td>${esc(name)}</td>\n                    <td>${esc(time)}</td>\n                    <td>${esc(price)}</td>\n                </tr>`)
+    .map((row) => {
+      const [name, time, price, cat] = row;
+      const catCell = cat !== undefined ? `                    <td>${esc(cat)}</td>\n` : '';
+      return `                <tr>\n                    <td>${esc(name)}</td>\n                    <td>${esc(time)}</td>\n                    <td>${esc(price)}</td>\n${catCell}                </tr>`;
+    })
     .join('\n');
   return `
         <table class="prices-table">
@@ -566,7 +608,7 @@ function buildPricesTableHtml(rows) {
                 <tr>
                     <th>Наименование услуги</th>
                     <th>Время</th>
-                    <th>Стоимость</th>
+                    <th>Стоимость</th>${headerCat}
                 </tr>
             </thead>
             <tbody>
@@ -579,10 +621,10 @@ ${body}
 function buildFaqHtml(items) {
   const body = items
     .map(
-      ([q, a]) => `            <div class="faq-item">
-                <div class="faq-question">${esc(q)} <span>▾</span></div>
+      ([q, a]) => `            <details class="faq-item">
+                <summary class="faq-question">${esc(q)} <span>▾</span></summary>
                 <div class="faq-answer">${esc(a)}</div>
-            </div>`
+            </details>`
     )
     .join('\n');
   return `
@@ -679,10 +721,14 @@ const commonStyle = `
     .brand-card:hover { transform: translateY(-2px); border-color: var(--primary); color: var(--primary); }
 
     .faq-container { display: flex; flex-direction: column; gap: 15px; max-width: 800px; margin: 0 auto 60px auto; }
-    .faq-item { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); cursor: pointer; }
-    .faq-question { font-size: 1.05rem; font-weight: 700; color: var(--text); display: flex; justify-content: space-between; align-items: center; }
-    .faq-answer { font-size: 0.95rem; color: var(--muted); margin-top: 12px; display: none; }
-    .faq-item.active .faq-answer { display: block; }
+    .faq-item { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); }
+    details.faq-item { cursor: pointer; }
+    .faq-question { font-size: 1.05rem; font-weight: 700; color: var(--text); display: flex; justify-content: space-between; align-items: center; list-style: none; }
+    .faq-question summary { cursor: pointer; }
+    .faq-question::-webkit-details-marker { display: none; }
+    .faq-answer { font-size: 0.95rem; color: var(--muted); margin-top: 12px; }
+    .faq-question span { display: inline-block; transition: transform 0.2s ease; }
+    details.faq-item[open] .faq-question span { transform: rotate(180deg); }
 
     footer { background: #0F172A; color: #94A3B8; padding: 60px 0 30px 0; margin-top: 60px; }
     .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
@@ -867,12 +913,13 @@ function buildHeader(homeHref) {
 
 function buildHero(h1Text, opts = {}) {
   const categories = opts.categories || [
+    { key: 'all', label: 'Все услуги', formId: '54037', chips: offerContent['all'] && offerContent['all'].chips, icons: offerContent['all'] && offerContent['all'].icons },
     { key: 'washing-machines', label: 'Стиральные машины', formId: '54037', chips: ['Не сливает воду', 'Не греет воду', 'Шумит / вибрирует', 'Ошибка на экране', 'Течёт вода'], icons: ['💧', '🌡', '⚙️', '⚠️', '🌊'] },
     { key: 'household-appliances', label: 'Бытовая техника', formId: '54037', chips: ['Не холодит холодильник', 'Не сливает посудомойка', 'Не греет духовой шкаф', 'Не включается варочная панель', 'Шум / течь'], icons: ['❄️', '🍽', '🔥', '🍳', '⚡'] },
     { key: 'electrician', label: 'Электрик', formId: '54040', chips: ['Не работает розетка', 'Выбивает автомат / УЗО', 'Нет света в квартире', 'Нужна проводка', 'Сборка щитка'], icons: ['🔌', '⚡', '💡', '🏠', '🔧'] },
     { key: 'handyman', label: 'Сантехник / мастер на час', formId: '54040', chips: ['Течёт сантехника', 'Не закрывается замок', 'Собрать / повесить мебель', 'Установить технику', 'Мелкий ремонт'], icons: ['🚰', '🔒', '🪑', '📺', '🔧'] },
   ];
-  const activeKey = opts.activeCategory || categories[0].key;
+  const activeKey = opts.activeCategory || 'all';
   const activeCategory = categories.find((c) => c.key === activeKey) || categories[0];
   const activeFormId = activeCategory.formId;
 
@@ -891,11 +938,22 @@ function buildHero(h1Text, opts = {}) {
       formSelect: c.formSelect || [],
     };
   });
+  // Сводная категория «Все услуги»
+  categoryContent['all'] = {
+    label: 'Все услуги',
+    formId: '54037',
+    chips: offerContent['all'].chips,
+    icons: offerContent['all'].icons,
+    brands: offerContent['all'].brands,
+    prices: offerContent['all'].prices,
+    faq: offerContent['all'].faq,
+    formSelect: offerContent['all'].formSelect,
+  };
 
   const tabsHtml = categories
     .map((c) => {
       const active = c.key === activeKey ? ' active' : '';
-      return `                        <button type="button" class="category-tab" data-category="${esc(c.key)}" data-formid="${esc(c.formId)}" onclick="setCategory('${esc(c.key)}')">${c.label}</button>`;
+      return `                        <button type="button" class="category-tab${active}" data-category="${esc(c.key)}" data-formid="${esc(c.formId)}" onclick="setCategory('${esc(c.key)}')">${c.label}</button>`;
     })
     .join('\n');
 
@@ -973,10 +1031,13 @@ ${allChipsHtml}
     }
 
     function buildPricesTableHtml(rows) {
+        var hasCat = rows.length > 0 && rows[0].length === 4;
+        var headerCat = hasCat ? '<th>Категория</th>' : '';
         var body = rows.map(function(r) {
-            return '<tr><td>' + escHtml(r[0]) + '</td><td>' + escHtml(r[1]) + '</td><td>' + escHtml(r[2]) + '</td></tr>';
+            var catCell = (r.length === 4 && r[3] !== undefined) ? '<td>' + escHtml(r[3]) + '</td>' : '';
+            return '<tr><td>' + escHtml(r[0]) + '</td><td>' + escHtml(r[1]) + '</td><td>' + escHtml(r[2]) + '</td>' + catCell + '</tr>';
         }).join('');
-        return '<table class="prices-table"><thead><tr><th>Наименование услуги</th><th>Время</th><th>Стоимость</th></tr></thead><tbody>' + body + '</tbody></table>';
+        return '<table class="prices-table"><thead><tr><th>Наименование услуги</th><th>Время</th><th>Стоимость</th>' + headerCat + '</tr></thead><tbody>' + body + '</tbody></table>';
     }
 
     function buildBrandsGridHtml(brands) {
@@ -986,7 +1047,7 @@ ${allChipsHtml}
 
     function buildFaqHtml(items) {
         var body = items.map(function(it) {
-            return '<div class="faq-item"><div class="faq-question">' + escHtml(it[0]) + ' <span>▾</span></div><div class="faq-answer">' + escHtml(it[1]) + '</div></div>';
+            return '<details class="faq-item"><summary class="faq-question">' + escHtml(it[0]) + ' <span>▾</span></summary><div class="faq-answer">' + escHtml(it[1]) + '</div></details>';
         }).join('');
         return '<div class="faq-container">' + body + '</div>';
     }
@@ -1236,7 +1297,7 @@ function buildFooter(linkPrefix, seoLinksHtml, ctx = {}) {
 }
 
 function buildPage({ title, description, h1, canonical, homeHref, linkPrefix, seoLinksHtml, ctx = {}, chips, formSelect, pricesHtml, brandsHtml, faqHtml2 }) {
-  const activeCategory = ctx.category || 'washing-machines';
+  const activeCategory = ctx.category || 'all';
   // Прайс / бренды / FAQ для каждой категории: показана только панель активной категории
   const contentPanelsHtml = Object.entries(offerContent)
     .map(([key, content]) => {
@@ -1271,13 +1332,15 @@ ${buildHeader(homeHref)}
 ${buildHero(h1, {
   chips,
   formSelect,
-  categories: Object.entries(offers).map(([key, o]) => ({
+  categories: [
+    { key: 'all', label: 'Все услуги', formId: '54037', chips: (offerContent['all'] && offerContent['all'].chips) || chips, icons: (offerContent['all'] && offerContent['all'].icons) || [] },
+  ].concat(Object.entries(offers).map(([key, o]) => ({
     key,
     label: o.title,
     formId: o.form_id,
     chips: (offerContent[key] && offerContent[key].chips) || chips,
     icons: ((offerContent[key] && offerContent[key].chips) || chips).map(() => '🔧'),
-  })),
+  }))),
   activeCategory: ctx.category,
   placeholderForm: ctx.placeholderForm,
   fallbackCategory: ctx.fallbackCategory,
@@ -1313,8 +1376,8 @@ if (!fs.existsSync(PAGES_DIR)) {
     homeHref: 'index.html',
     linkPrefix: 'pages/',
     seoLinksHtml: buildSeoLinks('pages/'),
-    ctx: { formId: offers['washing-machines'].form_id, category: 'washing-machines', fallbackCategory: 'Техника', fallbackCity: '' },
-    activeCategory: 'washing-machines',
+    ctx: { formId: offers['washing-machines'].form_id, category: 'all', fallbackCategory: 'Техника', fallbackCity: '' },
+    activeCategory: 'all',
   });
   fs.writeFileSync(path.join(ROOT, 'index.html'), html);
   console.log('Generated index.html');

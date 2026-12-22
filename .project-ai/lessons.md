@@ -25,3 +25,6 @@ Edit or delete lines freely; every new task starts by reading this file.
 - Generated pages’ client IIFE must seed `activeCategory`/`activeFormId` from server options, otherwise `setCategory is not defined` and the 4 category tabs break.
 - `anchor.insertBefore(ph, fb.nextSibling)` fails because `dv-fallback-form` lives inside `.form-card`, not `#formAnchor`; use `fb.parentNode.insertBefore(ph, fb)` instead.
 - `npx playwright` (v1.66.1) runs headless checks against local `file:///.../index.html`; capture JS errors with `page.on('pageerror')`.
+- В `setCategory` `anchor.insertBefore(ph, fb.nextSibling)` ломается, потому что `dv-fallback-form` лежит внутри `.form-card`, а не прямо в `#formAnchor` — используйте `fb.parentNode.insertBefore(ph, fb)`.
+- Перед вставкой нового `sltop_form_placeholder_<formId>` удаляйте все существующие `[id^="sltop_form_placeholder_"]` и лишние дубли `.form-card` внутри `#formAnchor`, иначе при переключении вкладок появляется второй блок «Вызвать мастера».
+- Проверка дублей формы ведите через `document.querySelectorAll('[id^="sltop_form_placeholder_"]').length === 1` и подсчёт вхождений текста «Вызвать мастера за 30 минут» после каждого клика по `.category-tab`.
