@@ -1944,7 +1944,11 @@ function buildPage({ title, description, h1, canonical, homeHref, linkPrefix, se
         </div>`;
     })
     .join('\n');
-  return `<!DOCTYPE html>
+  function escHtmlAttr(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+return `<!DOCTYPE html>
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
@@ -1952,6 +1956,12 @@ function buildPage({ title, description, h1, canonical, homeHref, linkPrefix, se
     <title>${title}</title>
     <meta name="description" content="${description}">
     <link rel="canonical" href="${canonical}">
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="ru_RU">
+    <meta property="og:title" content="${escHtmlAttr(title)}">
+    <meta property="og:description" content="${escHtmlAttr(description)}">
+    <meta property="og:url" content="${escHtmlAttr(canonical)}">
+    <meta name="twitter:card" content="summary">
     ${buildJsonLd(ctx, ctx.city || '')}
     <meta name="yandex-verification" content="${YANDEX_CODE}" />
     <style>
@@ -2078,7 +2088,9 @@ for (const [citySlug, cityName] of ruCities) {
     const content = offerContent[categoryKey];
     const slug = `${offer.slug}-${citySlug}`;
     const cityInPrep = cityPrepositional[citySlug] || cityName;
-    const h1 = `${offer.title} в ${cityInPrep}`;
+    // Use cityPreposition to get correct «в»/«во» preposition
+    const cityPrep = cityPreposition(cityInPrep);
+    const h1 = `${offer.title} ${cityPrep} ${cityInPrep}`;
     const districtsHtml = buildDistrictsHtml(citySlug, cityInPrep);
     const visitTimeHtml = buildVisitTimeHtml(cityInPrep);
     const problemBlockHtml = buildProblemBlockHtml(categoryKey, cityInPrep);
@@ -2092,8 +2104,8 @@ for (const [citySlug, cityName] of ruCities) {
     const seoLinks = crossLinks + ' • ' + buildSeoLinks('./');
     const brandsHtml = categoryKey === 'washing-machines' ? undefined : null;
     writePage(PAGES_DIR, slug, {
-      title: `${offer.title} в ${cityInPrep} на дому - цены, вызвать мастера | РемСтирМастер`,
-      description: `${offer.description} Работаем в ${cityInPrep}: выезд за 40 минут, гарантия до 2 лет.`,
+      title: `${offer.title} ${cityPrep} ${cityInPrep} на дому - цены, вызвать мастера | РемСтирМастер`,
+      description: `${offer.description} Работаем ${cityPrep} ${cityInPrep}: выезд за 40 минут, гарантия до 2 лет.`,
       h1,
       ctx: { formId: offer.form_id, category: categoryKey, city: cityName },
       chips: content.chips,
