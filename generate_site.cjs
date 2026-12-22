@@ -103,6 +103,123 @@ const cityPrepositional = {
 };
 
 // ---------------------------------------------------------------------------
+// Районы городов для региональных страниц.
+// Данных по районам нет ни в ads_data.json, ни в любом другом источнике,
+// поэтому для всех 72 городов список пуст — страница выводит нейтральную
+// формулировку без фейковых топонимов, а города без районов попадают в отчёт.
+const cityDistricts = {
+  'moskva': [],
+  'sankt-peterburg': [],
+  'novosibirsk': [],
+  'ekaterinburg': [],
+  'kazan': [],
+  'nizhny-novgorod': [],
+  'chelyabinsk': [],
+  'samara': [],
+  'omsk': [],
+  'rostov-na-donu': [],
+  'ufa': [],
+  'krasnoyarsk': [],
+  'voronezh': [],
+  'perm': [],
+  'volgograd': [],
+  'krasnodar': [],
+  'tyumen': [],
+  'saratov': [],
+  'tolyatti': [],
+  'izhevsk': [],
+  'barnaul': [],
+  'ulyanovsk': [],
+  'irkutsk': [],
+  'khabarovsk': [],
+  'yaroslavl': [],
+  'vladivostok': [],
+  'makhachkala': [],
+  'tomsk': [],
+  'orenburg': [],
+  'kemerovo': [],
+  'novokuznetsk': [],
+  'ryazan': [],
+  'astrakhan': [],
+  'naberezhnye-chelny': [],
+  'penza': [],
+  'lipetsk': [],
+  'kirov': [],
+  'cheboksary': [],
+  'tula': [],
+  'kaliningrad': [],
+  'balashikha': [],
+  'kursk': [],
+  'stavropol': [],
+  'ulan-ude': [],
+  'tver': [],
+  'magnitogorsk': [],
+  'sochi': [],
+  'ivanovo': [],
+  'bryansk': [],
+  'belgorod': [],
+  'tobolsk': [],
+  'nizhnekamsk': [],
+  'nalchik': [],
+  'novorossiysk': [],
+  'mineralnye-vody': [],
+  'kislovodsk': [],
+  'eisk': [],
+  'armavir': [],
+  'grozny': [],
+  'magadan': [],
+  'petrozavodsk': [],
+  'saransk': [],
+  'yakutsk': [],
+  'simferopol': [],
+  'sevastopol': [],
+  'murmansk': [],
+  'arhangelsk': [],
+  'vologda': [],
+  'kostroma': [],
+  'vladimir': [],
+  'smolensk': [],
+  'yalta': [],
+};
+
+// Подборка районов для города (массив имён в предложном падеже).
+function cityDistrictsOf(citySlug) {
+  return cityDistricts[citySlug] || [];
+}
+
+// Города без заполненного списка районов (для отчёта QA).
+function citiesWithoutDistricts() {
+  return ruCities.filter(([slug]) => !cityDistrictsOf(slug).length)
+    .map(([, name]) => name);
+}
+
+// HTML блока «районы»: нейтральная формулировка без фейковых топонимов,
+// если для города нет подтверждённых районов.
+function buildDistrictsHtml(citySlug, cityName) {
+  const districts = cityDistrictsOf(citySlug);
+  if (districts.length) {
+    const list = districts.map((d) => `<li>${esc(d)}</li>`).join('');
+    return `<p><strong>Районы выезда:</strong> работаем по всем районам ${cityName}.</p><ul class="district-list">${list}</ul>`;
+  }
+  return `<p><strong>Районы выезда:</strong> работаем по всему городу ${cityName} и прилегающим районам.</p>`;
+}
+
+// Блок «время выезда» — уникальная формулировка на страницу.
+function buildVisitTimeHtml(cityName) {
+  return `<p><strong>Время выезда мастера в ${esc(cityName)}:</strong> в день обращения, обычно за 40 минут. Работаем ежедневно с 8:00 до 22:00.</p>`;
+}
+
+// Блок «характерные поломки» — подвязан к услуге (чипы категории) и городу.
+function buildProblemBlockHtml(categoryKey, cityName) {
+  const content = offerContent[categoryKey];
+  const chips = (content && content.chips) || [];
+  const items = chips
+    .map((ch) => `<li>${esc(ch)} в ${esc(cityName)} — выезд мастера на дом.</li>`)
+    .join('');
+  return `<p><strong>Характерные поломки в ${esc(cityName)}:</strong></p><ul class="problem-list">${items}</ul>`;
+}
+
+// ---------------------------------------------------------------------------
 // Контент: города, поломки, услуги
 // ---------------------------------------------------------------------------
 
@@ -145,7 +262,7 @@ const cities = [
   ['solnechnogorsk', 'Солнечногорск'],
   ['zelenograd', 'Зеленоград'],
   // Федеральные города РФ
-  ['remont-stiralnyh-mashin-sankt-peterburg', 'Санкт-Петербурге'],
+  ['remont-stiralnyh-mashin-sankt-peterburg', 'Санкт-Петербург'],
   ['remont-stiralnyh-mashin-novosibirsk', 'Новосибирск'],
   ['remont-stiralnyh-mashin-ekaterinburg', 'Екатеринбург'],
   ['remont-stiralnyh-mashin-kazan', 'Казань'],
@@ -978,7 +1095,14 @@ function buildHero(h1Text, opts = {}) {
                 <div>
                     <div class="badge-master">⭐ Частный мастер · Без посредников и наценок</div>
                     <h1>${h1Text}</h1>
-                    <p class="hero-desc">Профессиональный ремонт на дому с гарантией до 2 лет. Оригинальные запчасти в наличии, выезд за 40 минут.</p>
+                    <p class="hero-desc">${opts.heroDesc || 'Профессиональный ремонт на дому с гарантией до 2 лет. Оригинальные запчасти в наличии, выезд за 40 минут.'}</p>
+${opts.isHome ? `
+                    <p id="city-subtitle" class="hero-desc" style="display:none;margin-top:12px;"></p>
+                    <div id="city-problem-block" style="display:none;margin-top:16px;padding:14px;border:1px dashed #CBD5E1;border-radius:8px;background:#F8FAFC;">
+                        <strong id="city-problem-title"></strong>
+                    </div>
+                    <input type="hidden" id="city-hidden-field" value="">
+` : ''}
 
                     <div class="features-cards">
                         <div class="f-card">
@@ -1094,6 +1218,37 @@ ${allChipsHtml}
 
     loadForm(activeFormId, 'sltop_form_placeholder_' + activeFormId);
 
+    // ---- Поддержка ?city= на главной: компактный словарь 72 городов ----
+    (function() {
+        var params = new URLSearchParams(window.location.search);
+        var raw = params.get('city');
+        if (!raw) return;
+        var key = raw.trim().toLowerCase();
+        var cityDict = ${JSON.stringify(Object.fromEntries(ruCities.map(([slug, name]) => [slug, { nominative: name, prepositional: cityPrepositional[slug] || name }])))};
+        var match = null;
+        if (cityDict[key]) match = cityDict[key];
+        else {
+            Object.entries(cityDict).some(function(pair) {
+                if (pair[1].nominative.toLowerCase() === key) { match = pair[1]; return true; }
+                if (pair[1].prepositional.toLowerCase() === key) { match = pair[1]; return true; }
+                return false;
+            });
+        }
+        if (!match) return;
+        var nominative = match.nominative;
+        var prepositional = match.prepositional;
+        // Подзаголовок
+        var sub = document.getElementById('city-subtitle');
+        if (sub) { sub.style.display = ''; sub.textContent = 'Выезд мастера в ' + nominative + ' на день обращения.'; }
+        // Блок выбранной задачи над формой
+        var pb = document.getElementById('city-problem-block');
+        var pt = document.getElementById('city-problem-title');
+        if (pb && pt) { pb.style.display = ''; pt.textContent = 'Выбрана задача: ремонт бытовой техники в ' + nominative + '.'; }
+        // Скрытое поле формы (если есть)
+        var hf = document.getElementById('city-hidden-field');
+        if (hf) hf.value = nominative;
+    })();
+
     window.setCategory = function(key) {
         activeCategory = key;
         var cat = document.querySelector('.category-tab[data-category="' + key + '"]');
@@ -1163,6 +1318,7 @@ ${allChipsHtml}
             </div>
         </div>
     </section>
+${opts.cityHtml || ''}
 `;
 }
 
@@ -1296,7 +1452,73 @@ function buildFooter(linkPrefix, seoLinksHtml, ctx = {}) {
 `;
 }
 
-function buildPage({ title, description, h1, canonical, homeHref, linkPrefix, seoLinksHtml, ctx = {}, chips, formSelect, pricesHtml, brandsHtml, faqHtml2 }) {
+// ---------------------------------------------------------------------------
+// JSON-LD: Service (+ LocalBusiness без выдуманного адреса) + FAQPage.
+// areaServed: региональные страницы — City (именительный падеж),
+// главная — Country "Россия", без фиктивного города.
+// "<" экранируется как \u003c, чтобы не ломать тег <script type="application/ld+json">.
+// ---------------------------------------------------------------------------
+
+function jsonLdEscape(str) {
+  return String(str).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+}
+
+function buildJsonLd(ctx, cityName) {
+  const category = ctx.category || 'all';
+  const faqItems = [];
+  // FAQPage содержит ВСЕ видимые на странице вопросы/ответы (все категории),
+  // а не только активную вкладку, чтобы не было расхождений.
+  for (const [key, content] of Object.entries(offerContent)) {
+    if (content.faq && content.faq.length) faqItems.push(...content.faq);
+  }
+  const isHome = !cityName;
+  const graph = [];
+
+  const serviceName = ctx.category
+    ? (offerContent[category] && offerContent[category].label) || 'Ремонт бытовой техники на дому'
+    : 'Ремонт бытовой техники и услуги мастеров на дому';
+
+  graph.push({
+    '@type': 'Service',
+    'name': serviceName,
+    'serviceType': 'Ремонт бытовой техники на дому',
+    'provider': {
+      '@type': 'LocalBusiness',
+      'name': 'РемСтирМастер',
+      ...(isHome ? {} : { 'areaServed': { '@type': 'City', 'name': cityName } }),
+    },
+    'areaServed': isHome
+      ? { '@type': 'Country', 'name': 'Россия' }
+      : { '@type': 'City', 'name': cityName },
+    'availableChannel': { '@type': 'ServiceChannel', 'serviceLanguage': 'Russian' },
+  });
+
+  if (!isHome) {
+    graph.push({
+      '@type': 'LocalBusiness',
+      'name': 'РемСтирМастер',
+      'areaServed': { '@type': 'City', 'name': cityName },
+    });
+  }
+
+  if (faqItems.length) {
+    graph.push({
+      '@type': 'FAQPage',
+      'mainEntity': faqItems.map(([q, a]) => ({
+        '@type': 'Question',
+        'name': q,
+        'acceptedAnswer': { '@type': 'Answer', 'text': a },
+      })),
+    });
+  }
+
+  const json = { '@context': 'https://schema.org', '@graph': graph };
+  let str = JSON.stringify(json, null, 2);
+  str = str.replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+  return `<script type="application/ld+json">${str}</script>`;
+}
+
+function buildPage({ title, description, h1, canonical, homeHref, linkPrefix, seoLinksHtml, ctx = {}, chips, formSelect, pricesHtml, brandsHtml, faqHtml2, cityHtml, heroDesc, isHome }) {
   const activeCategory = ctx.category || 'all';
   // Прайс / бренды / FAQ для каждой категории: показана только панель активной категории
   const contentPanelsHtml = Object.entries(offerContent)
@@ -1322,6 +1544,7 @@ function buildPage({ title, description, h1, canonical, homeHref, linkPrefix, se
     <title>${title}</title>
     <meta name="description" content="${description}">
     <link rel="canonical" href="${canonical}">
+    ${buildJsonLd(ctx, ctx.city || '')}
     <meta name="yandex-verification" content="${YANDEX_CODE}" />
     <style>
         ${commonStyle}
@@ -1346,6 +1569,9 @@ ${buildHero(h1, {
   fallbackCategory: ctx.fallbackCategory,
   fallbackCity: ctx.fallbackCity,
   formId: ctx.formId,
+  heroDesc: heroDesc,
+  cityHtml: cityHtml,
+  isHome: isHome,
 })}
 
     <div class="container">
@@ -1378,6 +1604,7 @@ if (!fs.existsSync(PAGES_DIR)) {
     seoLinksHtml: buildSeoLinks('pages/'),
     ctx: { formId: offers['washing-machines'].form_id, category: 'all', fallbackCategory: 'Техника', fallbackCity: '' },
     activeCategory: 'all',
+    isHome: true,
   });
   fs.writeFileSync(path.join(ROOT, 'index.html'), html);
   console.log('Generated index.html');
@@ -1442,6 +1669,15 @@ for (const [citySlug, cityName] of ruCities) {
     const slug = `${offer.slug}-${citySlug}`;
     const cityInPrep = cityPrepositional[citySlug] || cityName;
     const h1 = `${offer.title} в ${cityInPrep}`;
+    const districtsHtml = buildDistrictsHtml(citySlug, cityInPrep);
+    const visitTimeHtml = buildVisitTimeHtml(cityInPrep);
+    const problemBlockHtml = buildProblemBlockHtml(categoryKey, cityInPrep);
+    const cityHtml = `
+        <div class="city-region-block" style="margin-bottom:30px;">
+            ${districtsHtml}
+            ${visitTimeHtml}
+            ${problemBlockHtml}
+        </div>`;
     const crossLinks = buildOfferCrossLinks(slug, cityName, categoryKey);
     const seoLinks = crossLinks + ' • ' + buildSeoLinks('./');
     const brandsHtml = categoryKey === 'washing-machines' ? undefined : null;
@@ -1454,6 +1690,7 @@ for (const [citySlug, cityName] of ruCities) {
       formSelect: content.formSelect,
       pricesHtml: buildPricesTableHtml(content.prices),
       faqHtml2: buildFaqHtml(content.faq),
+      cityHtml,
       brandsHtml,
       seoLinksHtml: seoLinks,
       fallbackCategory: offer.title.toLowerCase(),
@@ -1518,6 +1755,68 @@ fs.writeFileSync(
   `User-agent: *\nAllow: /\n\nSitemap: ${SITE_BASE}/sitemap-index.xml\n`
 );
 console.log('Generated robots.txt');
+
+// ---------------------------------------------------------------------------
+// Legacy-страницы (старые виджеты sltop.ru): генератор их не перезаписывает,
+// но по требованию добавляем JSON-LD (Service + FAQPage без города), если ещё нет.
+// ---------------------------------------------------------------------------
+const legacyWithJsonLd = [
+  'electolux-oshibka-e20',
+  'remont-modulya',
+  'zamena-podshipnikov',
+  'zamena-pompy',
+  'zamena-tena',
+  'remont-stiralnyh-mashin-pihkovo',
+];
+for (const slug of legacyWithJsonLd) {
+  const file = path.join(PAGES_DIR, `${slug}.html`);
+  if (!fs.existsSync(file)) continue;
+  let html = fs.readFileSync(file, 'utf8');
+  if (/<script type="application\/ld\+json">/.test(html)) continue;
+
+  // Извлекаем видимые вопросы/ответы из страницы, чтобы FAQPage совпадал с рендером.
+  const faqBlocks = [...html.matchAll(/<details class="faq-item">([\s\S]*?)<\/details>/g)];
+  const qs = [],
+    as = [];
+  for (const b of faqBlocks) {
+    const qm = b[1].match(/<summary class="faq-question">([\s\S]*?)<\/summary>/);
+    const am = b[1].match(/<div class="faq-answer">([\s\S]*?)<\/div>/);
+    if (qm) qs.push(qm[1].replace(/<[^>]*>/g, '').replace(/\s*▾\s*$/, '').replace(/\s+/g, ' ').trim());
+    if (am) as.push(am[1].replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim());
+  }
+  // Legacy структура: <div class="faq-item"> с pregunta/ответ в отдельных div
+  if (!qs.length) {
+    const qsRaw = [...html.matchAll(/<div class="faq-question"[^>]*>([\s\S]*?)<\/div>/g)].map((m) =>
+      m[1].replace(/<[^>]*>/g, '').replace(/\s*▾\s*$/, '').replace(/\s+/g, ' ').trim()
+    );
+    const asRaw = [...html.matchAll(/<div class="faq-answer">([\s\S]*?)<\/div>/g)].map((m) =>
+      m[1].replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()
+    );
+    qs.push(...qsRaw);
+    as.push(...asRaw);
+  }
+  const faqItems = qs.map((q, i) => ({ '@type': 'Question', 'name': q, 'acceptedAnswer': { '@type': 'Answer', 'text': as[i] || '' } }));
+
+  const json = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Service',
+        'name': 'Ремонт бытовой техники на дому',
+        'serviceType': 'Ремонт бытовой техники на дому',
+        'provider': { '@type': 'LocalBusiness', 'name': 'РемСтирМастер' },
+        'areaServed': { '@type': 'Country', 'name': 'Россия' },
+        'availableChannel': { '@type': 'ServiceChannel', 'serviceLanguage': 'Russian' },
+      },
+      { '@type': 'FAQPage', 'mainEntity': faqItems },
+    ],
+  };
+  let str = JSON.stringify(json, null, 2).replace(/</g, '\\u003c').replace(/>/g, '\\u003e').replace(/&/g, '\\u0026');
+  const ldBlock = `<script type="application/ld+json">${str}</script>`;
+  html = html.replace(/<\/head>/, ldBlock + '\n    </head>');
+  fs.writeFileSync(file, html);
+  console.log(`Injected JSON-LD into legacy ${slug}.html`);
+}
 
 // ---------------------------------------------------------------------------
 // Sitemap: sitemap-index.xml + части по категориям (не более 500 URL в части)
