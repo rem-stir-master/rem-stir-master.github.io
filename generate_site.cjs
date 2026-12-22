@@ -505,9 +505,11 @@ const offerContent = {
       ['Ремонт посудомоечной машины (помпа, засор)', '40-90 мин', 'от 1200 ₽'],
       ['Замена ТЭНа духового шкафа', '40-60 мин', 'от 1500 ₽'],
       ['Ремонт варочной панели (ключи, плата)', '40-80 мин', 'от 1500 ₽'],
+      ['Ремонт кофемашины (засор, помпа, заварной блок)', '40-60 мин', 'от 1500 ₽'],
+      ['Ремонт водонагревателя (бойлера, ТЭН)', '40-60 мин', 'от 1200 ₽'],
     ],
     faq: [
-      ['Какую технику вы ремонтируете?', 'Холодильники (в т.ч. No Frost и инверторные), посудомоечные машины, духовые шкафы и варочные панели всех популярных брендов: Bosch, Samsung, LG, Atlant, Beko, Electrolux и др.'],
+      ['Какую технику вы ремонтируете?', 'Холодильники (в т.ч. No Frost и инверторные), посудомоечные машины, духовые шкафы, варочные панели, кофемашины и водонагреватели всех популярных брендов: Bosch, Samsung, LG, Atlant, Beko, Electrolux и др.'],
       ['Можно ли починить технику на дому?', 'Да, более 85% поломок устраняем на дому за один визит. В сервис требуется редкий случай - повреждение плат сложной электроники, которое мы честно озвучиваем.'],
       ['Даете ли вы гарантию?', 'Да, письменная гарантия до 2 лет на работы и установленные запчасти, выдаём квитанцию.'],
     ],
@@ -874,10 +876,26 @@ function buildHero(h1Text, opts = {}) {
   const activeCategory = categories.find((c) => c.key === activeKey) || categories[0];
   const activeFormId = activeCategory.formId;
 
+  // Полное содержимое категорий для клиентского переключения (встраивается в страницу)
+  const categoryContent = {};
+  Object.entries(offers).forEach(([key, o]) => {
+    const c = offerContent[key] || {};
+    categoryContent[key] = {
+      label: o.title,
+      formId: o.form_id,
+      chips: c.chips || [],
+      icons: c.icons || [],
+      brands: c.brands || [],
+      prices: c.prices || [],
+      faq: c.faq || [],
+      formSelect: c.formSelect || [],
+    };
+  });
+
   const tabsHtml = categories
     .map((c) => {
       const active = c.key === activeKey ? ' active' : '';
-      return `                        <div class="category-tab" data-key="${esc(c.key)}" data-formid="${esc(c.formId)}" onclick="setCategory('${esc(c.key)}')">${c.label}</div>`;
+      return `                        <button type="button" class="category-tab" data-category="${esc(c.key)}" data-formid="${esc(c.formId)}" onclick="setCategory('${esc(c.key)}')">${c.label}</button>`;
     })
     .join('\n');
 
@@ -946,8 +964,38 @@ ${allChipsHtml}
                         </div>
                         <script>
 (function() {
-    var activeCategory = '${esc(activeKey)}';
-    var activeFormId = '${esc(activeFormId)}';
+    var CATEGORY_CONTENT = ${JSON.stringify(categoryContent)};
+
+    function escHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function buildPricesTableHtml(rows) {
+        var body = rows.map(function(r) {
+            return '<tr><td>' + escHtml(r[0]) + '</td><td>' + escHtml(r[1]) + '</td><td>' + escHtml(r[2]) + '</td></tr>';
+        }).join('');
+        return '<table class="prices-table"><thead><tr><th>Наименование услуги</th><th>Время</th><th>Стоимость</th></tr></thead><tbody>' + body + '</tbody></table>';
+    }
+
+    function buildBrandsGridHtml(brands) {
+        var body = brands.map(function(b) { return '<div class="brand-card">' + escHtml(b) + '</div>'; }).join('');
+        return '<div class="brands-grid">' + body + '</div>';
+    }
+
+    function buildFaqHtml(items) {
+        var body = items.map(function(it) {
+            return '<div class="faq-item"><div class="faq-question">' + escHtml(it[0]) + ' <span>▾</span></div><div class="faq-answer">' + escHtml(it[1]) + '</div></div>';
+        }).join('');
+        return '<div class="faq-container">' + body + '</div>';
+    }
+
+    function buildContentPanelHtml(key, content) {
+        var out = '<h2 class="section-title">Прозрачный прайс-лист на популярные работы</h2>';
+        if (content.prices && content.prices.length) out += buildPricesTableHtml(content.prices);
+        if (content.brands && content.brands.length) out += '<h2 class="section-title">Ремонтируем все популярные марки</h2>' + buildBrandsGridHtml(content.brands);
+        if (content.faq && content.faq.length) out += '<h2 class="section-title">Частые вопросы (FAQ)</h2>' + buildFaqHtml(content.faq);
+        return out;
+    }
 
     function loadForm(formId, containerId) {
         var ph = document.getElementById(containerId);
@@ -985,7 +1033,7 @@ ${allChipsHtml}
 
     window.setCategory = function(key) {
         activeCategory = key;
-        var cat = document.querySelector('.category-tab[data-key="' + key + '"]');
+        var cat = document.querySelector('.category-tab[data-category="' + key + '"]');
         var formId = cat ? cat.getAttribute('data-formid') : activeFormId;
         var containerId = 'sltop_form_placeholder_' + formId;
         var ph = document.getElementById(containerId);
@@ -1002,14 +1050,28 @@ ${allChipsHtml}
         document.querySelectorAll('.category-tab').forEach(function(t) { t.classList.remove('active'); });
         if (cat) cat.classList.add('active');
 
-        // ---- Чипсы: показать панель активной категории, скрыть остальные ----
+        // ---- Чипсы: перерисовать панель активной категории ----
+        var chipsPanel = document.getElementById('quiz-chips-' + key);
+        var content = CATEGORY_CONTENT[key];
+        if (chipsPanel && content) {
+            chipsPanel.innerHTML = content.chips.map(function(ch, i) {
+                return '<div class="chip" data-problem="' + escHtml(ch) + '">' + (content.icons[i] || '🔧') + ' ' + escHtml(ch) + '</div>';
+            }).join('');
+            chipsPanel.querySelectorAll('.chip').forEach(function(chip) {
+                chip.addEventListener('click', function() { selectProblem(chip.getAttribute('data-problem')); });
+            });
+        }
         document.querySelectorAll('.quiz-chips').forEach(function(panel) {
-            panel.style.display = (panel.getAttribute('data-category') === key) ? '' : 'none';
+            panel.style.display = (panel.id === 'quiz-chips-' + key) ? '' : 'none';
         });
 
-        // ---- Контент (прайс, бренды, FAQ): показать панель активной категории ----
+        // ---- Контент (прайс, бренды, FAQ): перерисовать панель активной категории ----
+        var contentPanel = document.getElementById('content-panel-' + key);
+        if (contentPanel && content) {
+            contentPanel.innerHTML = buildContentPanelHtml(key, content);
+        }
         document.querySelectorAll('.content-panel').forEach(function(panel) {
-            panel.style.display = (panel.getAttribute('data-category') === key) ? '' : 'none';
+            panel.style.display = (panel.id === 'content-panel-' + key) ? '' : 'none';
         });
 
         // ---- Резервная форма: обновить категорию в тексте ----
@@ -1172,7 +1234,7 @@ function buildPage({ title, description, h1, canonical, homeHref, linkPrefix, se
       const style = isActive ? '' : ' style="display:none;"';
       const brandsBlock = content.brands ? buildBrandsGridHtml(content.brands) : '';
       return `
-        <div class="content-panel" data-category="${esc(key)}"${style}>
+        <div class="content-panel" id="content-panel-${esc(key)}" data-category="${esc(key)}"${style}>
             <h2 class="section-title">Прозрачный прайс-лист на популярные работы</h2>
             ${content.prices ? buildPricesTableHtml(content.prices) : (pricesHtml || pricesTableHtml)}
             ${brandsBlock ? `\n        <h2 class="section-title">Ремонтируем все популярные марки</h2>\n${brandsBlock}\n` : ''}

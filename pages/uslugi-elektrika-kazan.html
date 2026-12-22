@@ -216,10 +216,10 @@
                     <div class="quiz-section">
                         <div class="quiz-title">Выберите вашу задачу для расчета цены:</div>
                         <div class="category-tabs">
-                        <div class="category-tab" data-key="washing-machines" data-formid="54037" onclick="setCategory('washing-machines')">Ремонт стиральных машин</div>
-                        <div class="category-tab" data-key="household-appliances" data-formid="54037" onclick="setCategory('household-appliances')">Ремонт бытовой техники</div>
-                        <div class="category-tab" data-key="electrician" data-formid="54040" onclick="setCategory('electrician')">Услуги электрика</div>
-                        <div class="category-tab" data-key="handyman" data-formid="54040" onclick="setCategory('handyman')">Мастер на час</div>
+                        <button type="button" class="category-tab" data-category="washing-machines" data-formid="54037" onclick="setCategory('washing-machines')">Ремонт стиральных машин</button>
+                        <button type="button" class="category-tab" data-category="household-appliances" data-formid="54037" onclick="setCategory('household-appliances')">Ремонт бытовой техники</button>
+                        <button type="button" class="category-tab" data-category="electrician" data-formid="54040" onclick="setCategory('electrician')">Услуги электрика</button>
+                        <button type="button" class="category-tab" data-category="handyman" data-formid="54040" onclick="setCategory('handyman')">Мастер на час</button>
                         </div>
                         <div class="quiz-chips" id="quiz-chips-washing-machines" data-category="washing-machines" style="display:none;">
                                 <div class="chip" onclick="selectProblem('Не сливает воду')">🔧 Не сливает воду</div>
@@ -270,8 +270,38 @@
                         </div>
                         <script>
 (function() {
-    var activeCategory = 'electrician';
-    var activeFormId = '54040';
+    var CATEGORY_CONTENT = {"washing-machines":{"label":"Ремонт стиральных машин","formId":"54037","chips":["Не сливает воду","Не греет воду","Шумит / вибрирует","Ошибка на экране","Течёт вода"],"icons":["💧","🌡","⚙️","⚠️","🌊"],"brands":["Bosch","Samsung","LG","Indesit","Ariston","Electrolux","Atlant","Candy","Beko","Miele"],"prices":[["Диагностика поломки (0 ₽ при ремонте)","15 мин","500 ₽"],["Замена сливной помпы (насоса)","20-30 мин","от 900 ₽"],["Замена ТЭНа (нагревательного элемента)","20-40 мин","от 1000 ₽"],["Замена подшипников барабана","1-2 часа","от 2500 ₽"],["Замена манжеты люка","20-30 мин","от 800 ₽"],["Ремонт или перепрошивка модуля управления","от 40 мин","от 1500 ₽"]],"faq":[["Сколько стоит выезд мастера и диагностика?","Выезд мастера и полная диагностика стиральной машины бесплатны в случае согласия на проведение ремонта. При отказе от ремонта оплачивается только диагностика (500 ₽)."],["Какая гарантия дается на работу и запчасти?","Мы предоставляем официальную письменную гарантию сроком до 2 лет на все виды ремонтных работ и установленные новые оригинальные запчасти."],["Нужно ли везти стиральную машину в сервисный центр?","Нет! Более 90% поломок успешно устраняются мастером прямо на дому за один визит благодаря наличию профессионального инструмента и ходовых запчастей."]],"formSelect":["Стиральная машина","Стиральная машина Bosch","Стиральная машина LG","Стиральная машина Samsung","Другая техника"]},"household-appliances":{"label":"Ремонт бытовой техники","formId":"54037","chips":["Не холодит холодильник","Не сливает посудомойка","Не греет духовой шкаф","Не включается варочная панель","Шум / течь"],"icons":["❄️","🍽","🔥","🍳","⚡"],"brands":["Bosch","Samsung","LG","Atlant","Beko","Electrolux","Ariston","Indesit","Candy","Miele"],"prices":[["Диагностика (0 ₽ при ремонте)","15 мин","500 ₽"],["Замена компрессора холодильника","2-3 часа","от 3500 ₽"],["Заправка холодильника фреоном","1 час","от 1500 ₽"],["Ремонт посудомоечной машины (помпа, засор)","40-90 мин","от 1200 ₽"],["Замена ТЭНа духового шкафа","40-60 мин","от 1500 ₽"],["Ремонт варочной панели (ключи, плата)","40-80 мин","от 1500 ₽"],["Ремонт кофемашины (засор, помпа, заварной блок)","40-60 мин","от 1500 ₽"],["Ремонт водонагревателя (бойлера, ТЭН)","40-60 мин","от 1200 ₽"]],"faq":[["Какую технику вы ремонтируете?","Холодильники (в т.ч. No Frost и инверторные), посудомоечные машины, духовые шкафы, варочные панели, кофемашины и водонагреватели всех популярных брендов: Bosch, Samsung, LG, Atlant, Beko, Electrolux и др."],["Можно ли починить технику на дому?","Да, более 85% поломок устраняем на дому за один визит. В сервис требуется редкий случай - повреждение плат сложной электроники, которое мы честно озвучиваем."],["Даете ли вы гарантию?","Да, письменная гарантия до 2 лет на работы и установленные запчасти, выдаём квитанцию."]],"formSelect":["Холодильник","Посудомоечная машина","Духовой шкаф","Варочная панель","Другая техника"]},"electrician":{"label":"Услуги электрика","formId":"54040","chips":["Не работает розетка","Выбивает автомат / УЗО","Нет света в квартире","Нужна проводка","Сборка щитка"],"icons":["🔌","⚡","💡","🏠","🔧"],"brands":["ABB","Schneider Electric","Legrand","IEK","DEKraft"],"prices":[["Выезд электрика + диагностика","15-30 мин","от 500 ₽"],["Замена розетки или выключателя","20-30 мин","от 400 ₽"],["Установка / замена автоматического выключателя","30-40 мин","от 600 ₽"],["Сборка и подключение электрощитка","от 2 часов","от 3500 ₽"],["Замена участка проводки (за метр)","по объёму","от 250 ₽/м"],["Установка люстры / светильника","30-40 мин","от 500 ₽"]],"faq":[["Решаете ли вы аварийные проблемы с электрикой?","Да, выезжаем на аварийные вызовы: нет света, выбивает автоматы, оплавилась розетка, запах гари. Стараемся приехать в течение часа."],["Делаете ли вы полный ремонт проводки?","Да: полный и частичный ремонт электропроводки, замена старой алюминиевой проводки на медную, установка новых линий, сборка щитков с УЗО и автоматами."],["Какая гарантия на работы?","Гарантия до 2 лет на все монтажные работы. Все работы выполняем по ГОСТ и ПУЭ с проверкой нагрузки прибором."]],"formSelect":["Не работает розетка","Выбивает автомат / УЗО","Нет света в квартире","Нужна проводка / щиток","Другое"]},"handyman":{"label":"Мастер на час","formId":"54040","chips":["Течёт сантехника","Не закрывается замок","Собрать / повесить мебель","Установить технику","Мелкий ремонт"],"icons":["🚰","🔒","🪑","📺","🔧"],"brands":["Grohe","Hansgrohe","Roca","Ideal Standard","Villeroy & Boch"],"prices":[["Выезд мастера на час","60 мин","от 800 ₽"],["Устранение течи смесителя / подтеканья","20-40 мин","от 700 ₽"],["Установка и ремонт замка","30-60 мин","от 1000 ₽"],["Сборка / разборка мебели","от 1 часа","от 1200 ₽"],["Повесить картину, полку, телевизор","20-40 мин","от 600 ₽"],["Мелкий бытовой ремонт (1 час работы)","1 час","от 800 ₽"]],"faq":[["Какие работы выполняет мастер на час?","Сантехника (смесители, лейки, инсталляции), замки и дверная фурнитура, сборка и навеска мебели, установка телевизоров и полок, мелкий ремонт по дому."],["Как считается стоимость?","Оплата за выезд и час работы; если для задачи нужно больше времени - мастер согласует дополнительную стоимость до начала работ. Никаких скрытых доплат."],["Можно ли вызвать мастера сегодня?","Да, чаще всего мы приезжаем в день обращения, работаем ежедневно с 8:00 до 22:00."]],"formSelect":["Сантехника","Замки / дверная фурнитура","Сборка мебели","Мелкий ремонт","Другое"]}};
+
+    function escHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function buildPricesTableHtml(rows) {
+        var body = rows.map(function(r) {
+            return '<tr><td>' + escHtml(r[0]) + '</td><td>' + escHtml(r[1]) + '</td><td>' + escHtml(r[2]) + '</td></tr>';
+        }).join('');
+        return '<table class="prices-table"><thead><tr><th>Наименование услуги</th><th>Время</th><th>Стоимость</th></tr></thead><tbody>' + body + '</tbody></table>';
+    }
+
+    function buildBrandsGridHtml(brands) {
+        var body = brands.map(function(b) { return '<div class="brand-card">' + escHtml(b) + '</div>'; }).join('');
+        return '<div class="brands-grid">' + body + '</div>';
+    }
+
+    function buildFaqHtml(items) {
+        var body = items.map(function(it) {
+            return '<div class="faq-item"><div class="faq-question">' + escHtml(it[0]) + ' <span>▾</span></div><div class="faq-answer">' + escHtml(it[1]) + '</div></div>';
+        }).join('');
+        return '<div class="faq-container">' + body + '</div>';
+    }
+
+    function buildContentPanelHtml(key, content) {
+        var out = '<h2 class="section-title">Прозрачный прайс-лист на популярные работы</h2>';
+        if (content.prices && content.prices.length) out += buildPricesTableHtml(content.prices);
+        if (content.brands && content.brands.length) out += '<h2 class="section-title">Ремонтируем все популярные марки</h2>' + buildBrandsGridHtml(content.brands);
+        if (content.faq && content.faq.length) out += '<h2 class="section-title">Частые вопросы (FAQ)</h2>' + buildFaqHtml(content.faq);
+        return out;
+    }
 
     function loadForm(formId, containerId) {
         var ph = document.getElementById(containerId);
@@ -309,7 +339,7 @@
 
     window.setCategory = function(key) {
         activeCategory = key;
-        var cat = document.querySelector('.category-tab[data-key="' + key + '"]');
+        var cat = document.querySelector('.category-tab[data-category="' + key + '"]');
         var formId = cat ? cat.getAttribute('data-formid') : activeFormId;
         var containerId = 'sltop_form_placeholder_' + formId;
         var ph = document.getElementById(containerId);
@@ -326,14 +356,28 @@
         document.querySelectorAll('.category-tab').forEach(function(t) { t.classList.remove('active'); });
         if (cat) cat.classList.add('active');
 
-        // ---- Чипсы: показать панель активной категории, скрыть остальные ----
+        // ---- Чипсы: перерисовать панель активной категории ----
+        var chipsPanel = document.getElementById('quiz-chips-' + key);
+        var content = CATEGORY_CONTENT[key];
+        if (chipsPanel && content) {
+            chipsPanel.innerHTML = content.chips.map(function(ch, i) {
+                return '<div class="chip" data-problem="' + escHtml(ch) + '">' + (content.icons[i] || '🔧') + ' ' + escHtml(ch) + '</div>';
+            }).join('');
+            chipsPanel.querySelectorAll('.chip').forEach(function(chip) {
+                chip.addEventListener('click', function() { selectProblem(chip.getAttribute('data-problem')); });
+            });
+        }
         document.querySelectorAll('.quiz-chips').forEach(function(panel) {
-            panel.style.display = (panel.getAttribute('data-category') === key) ? '' : 'none';
+            panel.style.display = (panel.id === 'quiz-chips-' + key) ? '' : 'none';
         });
 
-        // ---- Контент (прайс, бренды, FAQ): показать панель активной категории ----
+        // ---- Контент (прайс, бренды, FAQ): перерисовать панель активной категории ----
+        var contentPanel = document.getElementById('content-panel-' + key);
+        if (contentPanel && content) {
+            contentPanel.innerHTML = buildContentPanelHtml(key, content);
+        }
         document.querySelectorAll('.content-panel').forEach(function(panel) {
-            panel.style.display = (panel.getAttribute('data-category') === key) ? '' : 'none';
+            panel.style.display = (panel.id === 'content-panel-' + key) ? '' : 'none';
         });
 
         // ---- Резервная форма: обновить категорию в тексте ----
@@ -358,7 +402,7 @@
 
     <div class="container">
 
-        <div class="content-panel" data-category="washing-machines" style="display:none;">
+        <div class="content-panel" id="content-panel-washing-machines" data-category="washing-machines" style="display:none;">
             <h2 class="section-title">Прозрачный прайс-лист на популярные работы</h2>
             
         <table class="prices-table">
@@ -439,7 +483,7 @@
 
         </div>
 
-        <div class="content-panel" data-category="household-appliances" style="display:none;">
+        <div class="content-panel" id="content-panel-household-appliances" data-category="household-appliances" style="display:none;">
             <h2 class="section-title">Прозрачный прайс-лист на популярные работы</h2>
             
         <table class="prices-table">
@@ -481,6 +525,16 @@
                     <td>40-80 мин</td>
                     <td>от 1500 ₽</td>
                 </tr>
+                <tr>
+                    <td>Ремонт кофемашины (засор, помпа, заварной блок)</td>
+                    <td>40-60 мин</td>
+                    <td>от 1500 ₽</td>
+                </tr>
+                <tr>
+                    <td>Ремонт водонагревателя (бойлера, ТЭН)</td>
+                    <td>40-60 мин</td>
+                    <td>от 1200 ₽</td>
+                </tr>
             </tbody>
         </table>
 
@@ -506,7 +560,7 @@
         <div class="faq-container">
             <div class="faq-item">
                 <div class="faq-question">Какую технику вы ремонтируете? <span>▾</span></div>
-                <div class="faq-answer">Холодильники (в т.ч. No Frost и инверторные), посудомоечные машины, духовые шкафы и варочные панели всех популярных брендов: Bosch, Samsung, LG, Atlant, Beko, Electrolux и др.</div>
+                <div class="faq-answer">Холодильники (в т.ч. No Frost и инверторные), посудомоечные машины, духовые шкафы, варочные панели, кофемашины и водонагреватели всех популярных брендов: Bosch, Samsung, LG, Atlant, Beko, Electrolux и др.</div>
             </div>
             <div class="faq-item">
                 <div class="faq-question">Можно ли починить технику на дому? <span>▾</span></div>
@@ -520,7 +574,7 @@
 
         </div>
 
-        <div class="content-panel" data-category="electrician">
+        <div class="content-panel" id="content-panel-electrician" data-category="electrician">
             <h2 class="section-title">Прозрачный прайс-лист на популярные работы</h2>
             
         <table class="prices-table">
@@ -596,7 +650,7 @@
 
         </div>
 
-        <div class="content-panel" data-category="handyman" style="display:none;">
+        <div class="content-panel" id="content-panel-handyman" data-category="handyman" style="display:none;">
             <h2 class="section-title">Прозрачный прайс-лист на популярные работы</h2>
             
         <table class="prices-table">
