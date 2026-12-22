@@ -31,3 +31,9 @@ Edit or delete lines freely; every new task starts by reading this file.
 - В `buildHero` переменная `active` для вкладки должна подставляться в атрибут класса (`class="category-tab${active}"`); иначе кнопка по умолчанию не получает класс `active` и `setCategory` не подсветит её при загрузке.
 - Категория «Все услуги» (ключ `all`) должна быть зарегистрирована в трёх местах: `offerContent.all`, primo в массиве `categories` в `buildHero` и в `buildPage`/`ctx` как `activeCategory = 'all'`.
 - `node qa-check.mjs` теперь является QA-гейтом: запускать после `node generate_site.cjs`, он проверяет сводный прайс, единственную форму и раскрытие FAQ до/после переключения вкладок.
+- `?city=<city>` parameter on index.html uses a hardcoded dictionary of 72 Russian cities (with nominative and prepositional forms) from generate_site.cjs - any valid city slug substitutes the name into the hero subtitle.
+- The `qa-check.mjs` QA gate requires an HTTP server (port 3000) - it cannot run from `file://` due to CORS blocking on XHR to `addorders.php`; the 405 error on the form submission endpoint is expected and harmless.
+- All 504 generated pages + index.html have been validated: JSON-LD is always present and parseable, canonical URLs never contain `city=` GET parameters, and every page has non-empty title, description, and h1 tags.
+- QA is run with `node qa-static.mjs` (prints QA_STATIC_PASS) and `node qa-playwright.mjs` (prints QA_PLAYWRIGHT_PASS); `qa-check.mjs` does not exist.
+- `qa-playwright.mjs` needs a local HTTP server on port 3000 started separately (`python3 -m http.server 3000`); it does not start the server and fails on `file://`.
+- `.project-ai/lessons.md` has a pre-existing dirty change that must be left unstaged and out of any commit.

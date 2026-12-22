@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <sitemap>
-    <loc>https://rem-stir-master.github.io/sitemap-base.xml</loc>
+    <loc>https://rem-stir-master.github.io/sitemap-base-1.xml</loc>
+    <lastmod>2026-12-22</lastmod>
+  </sitemap>
+  <sitemap>
+    <loc>https://rem-stir-master.github.io/sitemap-base-2.xml</loc>
     <lastmod>2026-12-22</lastmod>
   </sitemap>
   <sitemap>
