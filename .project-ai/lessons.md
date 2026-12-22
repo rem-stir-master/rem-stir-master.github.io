@@ -28,3 +28,6 @@ Edit or delete lines freely; every new task starts by reading this file.
 - В `setCategory` `anchor.insertBefore(ph, fb.nextSibling)` ломается, потому что `dv-fallback-form` лежит внутри `.form-card`, а не прямо в `#formAnchor` — используйте `fb.parentNode.insertBefore(ph, fb)`.
 - Перед вставкой нового `sltop_form_placeholder_<formId>` удаляйте все существующие `[id^="sltop_form_placeholder_"]` и лишние дубли `.form-card` внутри `#formAnchor`, иначе при переключении вкладок появляется второй блок «Вызвать мастера».
 - Проверка дублей формы ведите через `document.querySelectorAll('[id^="sltop_form_placeholder_"]').length === 1` и подсчёт вхождений текста «Вызвать мастера за 30 минут» после каждого клика по `.category-tab`.
+- В `buildHero` переменная `active` для вкладки должна подставляться в атрибут класса (`class="category-tab${active}"`); иначе кнопка по умолчанию не получает класс `active` и `setCategory` не подсветит её при загрузке.
+- Категория «Все услуги» (ключ `all`) должна быть зарегистрирована в трёх местах: `offerContent.all`, primo в массиве `categories` в `buildHero` и в `buildPage`/`ctx` как `activeCategory = 'all'`.
+- `node qa-check.mjs` теперь является QA-гейтом: запускать после `node generate_site.cjs`, он проверяет сводный прайс, единственную форму и раскрытие FAQ до/после переключения вкладок.
