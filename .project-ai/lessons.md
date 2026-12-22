@@ -19,3 +19,6 @@ Edit or delete lines freely; every new task starts by reading this file.
 - `node generate_site.cjs` is idempotent and rewrites ~500 pages; all template/CSS changes belong in the generator, never in generated HTML directly.
 - `offers` (from data/offers.json) holds only form config (title/slug/form_id/description); real page content (chips, prices, brands, faq) lives in the `offerContent` object inside generate_site.cjs — always iterate `offerContent` when building category content panels, not `offers`.
 - `node generate_site.cjs` is idempotent and rewrites ~500 pages on every run, so direct edits to index.html or any pages/*.html are lost; all template/CSS/JS changes must go into generate_site.cjs.
+- `node generate_site.cjs` is the only build step; `qa-check.mjs` does not exist, so QA must be verified manually after each run.
+- Category switching relies on `<button type="button" data-category="...">` tabs and an inline `CATEGORY_CONTENT` JSON object that `setCategory` re-renders via `innerHTML`; do not change these selectors without updating `setCategory`.
+- All generated `index.html` and `pages/*.html` files are overwritten idempotently by the generator; template/CSS/JS changes must go only into `generate_site.cjs`, never into generated HTML directly.

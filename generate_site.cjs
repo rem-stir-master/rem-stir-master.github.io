@@ -965,6 +965,8 @@ ${allChipsHtml}
                         <script>
 (function() {
     var CATEGORY_CONTENT = ${JSON.stringify(categoryContent)};
+    var activeCategory = ${JSON.stringify(activeKey)};
+    var activeFormId = ${JSON.stringify(activeFormId)};
 
     function escHtml(s) {
         return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1042,7 +1044,11 @@ ${allChipsHtml}
             ph.id = containerId;
             var anchor = document.getElementById('formAnchor');
             var fb = document.getElementById('dv-fallback-form');
-            anchor.insertBefore(ph, fb ? fb.nextSibling : null);
+            if (fb && fb.parentNode) {
+                fb.parentNode.insertBefore(ph, fb);
+            } else if (anchor) {
+                anchor.appendChild(ph);
+            }
         }
         loadForm(formId, containerId);
 
