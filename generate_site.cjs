@@ -2161,6 +2161,32 @@ for (const scenario of symptomScenarios) {
 }
 console.log(`Generated symptom pages: ${symptomScenarios.length} scenarios × ${ruCities.length} cities = ${symptomScenarios.length * ruCities.length} pages`);
 
+// === Добавляем sitemap-symptoms.xml ===
+// Собираем URL всех существующих symptom-*.html страниц с их canonical
+const symptomPageFiles = fs.readdirSync(PAGES_DIR).filter(f => f.startsWith('symptom-') && f.endsWith('.html'));
+const symptomUrls = new Set();
+symptomPageFiles.forEach(f => {
+  const content = fs.readFileSync(path.join(PAGES_DIR, f), 'utf8');
+  const canonicalMatch = content.match(/rel="canonical" href="([^"]+)"/);
+  if (canonicalMatch) {
+    symptomUrls.add(canonicalMatch[1]);
+  }
+});
+
+// Группа sitemap для симптомов
+sitemapGroups.push({ name: 'symptoms', urls: [] });
+const symptomGroup = sitemapGroups[sitemapGroups.length - 1];
+
+// Заполняем URLs из фактических файлов (без дублей)
+ [...symptomUrls].forEach(loc => {
+   // Проверяем, не добавлен ли уже такой URL
+   if (!symptomGroup.urls.some(u => u.loc === loc)) {
+     symptomGroup.urls.push({ loc, changefreq: 'weekly', priority: '0.8' });
+   }
+});
+
+console.log(`Symptom sitemap: ${symptomUrls.size} URLs collected`);
+
 for (const [slug, city] of cities) {
   writePage(PAGES_DIR, slug, {
     title: `Ремонт стиральных машин в ${city} на дому - цены от 500 руб | РемСтирМастер`,
