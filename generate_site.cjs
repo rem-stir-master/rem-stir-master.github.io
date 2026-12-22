@@ -100,7 +100,157 @@ const cityPrepositional = {
   'simferopol': 'Симферополе', 'sevastopol': 'Севастополе', 'murmansk': 'Мурманске',
   'arhangelsk': 'Архангельске', 'vologda': 'Вологде', 'kostroma': 'Костроме', 'vladimir': 'Владимире',
   'smolensk': 'Смоленске', 'yalta': 'Ялте',
+  // Города из массива `cities` (слаги вида remont-stiralnyh-mashin-<slug> и прочие)
+  'remont-stiralnyh-mashin-moskva': 'Москве',
+  'remont-stiralnyh-mashin-sankt-peterburg': 'Санкт-Петербурге',
+  'remont-stiralnyh-mashin-podolsk': 'Подольске',
+  'remont-stiralnyh-mashin-mytischi': 'Мытищах',
+  'remont-stiralnyh-mashin-himki': 'Химках',
+  'remont-stiralnyh-mashin-balashiha': 'Балашихе',
+  'remont-stiralnyh-mashin-lubercy': 'Люберцах',
+  'remont-stiralnyh-mashin-odincovo': 'Одинцове',
+  'remont-stiralnyh-mashin-korolev': 'Королёве',
+  'remont-stiralnyh-mashin-krasnogorsk': 'Красногорске',
+  'remont-stiralnyh-mashin-domodedovo': 'Домодедове',
+  'remont-stiralnyh-mashin-pushkino': 'Пушкино',
+  'serpukhov': 'Серпухове',
+  'orekhovo-zuevo': 'Орехово-Зуеве',
+  'ramenskoe': 'Раменском',
+  'zhukovsky': 'Жуковском',
+  'shchelkovo': 'Щёлково',
+  'sergiev-posad': 'Сергиевом Посаде',
+  'noginsk': 'Ногинске',
+  'elektrostal': 'Электростали',
+  'kolomna': 'Коломне',
+  'dolgoprudny': 'Долгопрудном',
+  'reutov': 'Реутове',
+  'lobnya': 'Лобне',
+  'ivanteevka': 'Ивантеевке',
+  'vidnoe': 'Видном',
+  'fryazino': 'Фрязине',
+  'dmitrov': 'Дмитрове',
+  'dubna': 'Дубне',
+  'pavlovsky-posad': 'Павловском Посаде',
+  'egoryevsk': 'Егорьевске',
+  'chekhov': 'Чехове',
+  'naro-fominsk': 'Наро-Фоминске',
+  'stupino': 'Ступино',
+  'klin': 'Клине',
+  'solnechnogorsk': 'Солнечногорске',
+  'zelenograd': 'Зеленограде',
+  'remont-stiralnyh-mashin-ekaterinburg': 'Екатеринбурге',
+  'remont-stiralnyh-mashin-kazan': 'Казани',
+  'remont-stiralnyh-mashin-nizhniy-novgorod': 'Нижнем Новгороде',
+  'remont-stiralnyh-mashin-chelyabinsk': 'Челябинске',
+  'remont-stiralnyh-mashin-samara': 'Самаре',
+  'remont-stiralnyh-mashin-omsk': 'Омске',
+  'remont-stiralnyh-mashin-rostov-na-donu': 'Ростове-на-Дону',
+  'remont-stiralnyh-mashin-ufa': 'Уфе',
+  'remont-stiralnyh-mashin-krasnoyarsk': 'Красноярске',
+  'remont-stiralnyh-mashin-perm': 'Перми',
+  'remont-stiralnyh-mashin-voronezh': 'Воронеже',
+  'remont-stiralnyh-mashin-volgograd': 'Волгограде',
+  'remont-stiralnyh-mashin-krasnodar': 'Краснодаре',
+  'remont-stiralnyh-mashin-saratov': 'Саратове',
+  'remont-stiralnyh-mashin-tyumen': 'Тюмени',
+  'remont-stiralnyh-mashin-tolyatti': 'Тольятти',
+  'remont-stiralnyh-mashin-izhevsk': 'Ижевске',
+  'remont-stiralnyh-mashin-barnaul': 'Барнауле',
+  'remont-stiralnyh-mashin-irkutsk': 'Иркутске',
+  'remont-stiralnyh-mashin-khabarovsk': 'Хабаровске',
+  'remont-stiralnyh-mashin-vladivostok': 'Владивостоке',
+  'remont-stiralnyh-mashin-yaroslavl': 'Ярославле',
+  'remont-stiralnyh-mashin-vladikavkaz': 'Владикавказе',
+  'remont-stiralnyh-mashin-tula': 'Туле',
+  'remont-stiralnyh-mashin-sterlitamak': 'Стерлитамаке',
+  'remont-stiralnyh-mashin-penza': 'Пензе',
+  'remont-stiralnyh-mashin-lipetsk': 'Липецке',
+  'remont-stiralnyh-mashin-kirov': 'Кирове',
+  'remont-stiralnyh-mashin-cheboksary': 'Чебоксарах',
+  'remont-stiralnyh-mashin-tver': 'Твери',
+  'remont-stiralnyh-mashin-magnitogorsk': 'Магнитогорске',
+  'remont-stiralnyh-mashin-kursk': 'Курске',
+  'remont-stiralnyh-mashin-smolensk': 'Смоленске',
+  'remont-stiralnyh-mashin-caliningrad': 'Калининграде',
+  'remont-stiralnyh-mashin-tomsk': 'Томске',
+  'remont-stiralnyh-mashin-orenburg': 'Оренбурге',
+  'remont-stiralnyh-mashin-kemerovo': 'Кемерове',
+  'remont-stiralnyh-mashin-novokuzneck': 'Новокузнецке',
+  'remont-stiralnyh-mashin-ryazan': 'Рязани',
+  'remont-stiralnyh-mashin-astrahhan': 'Астрахани',
+  'remont-stiralnyh-mashin-naberezhnye-chelny': 'Набережных Челнах',
+  'remont-stiralnyh-mashin-sochi': 'Сочи',
+  'remont-stiralnyh-mashin-vladimir': 'Владимире',
+  'remont-stiralnyh-mashin-yejk': 'Ейске',
+  'remont-stiralnyh-mashin-kostroma': 'Костроме',
+  'remont-stiralnyh-mashin-kurgan': 'Кургане',
+  'remont-stiralnyh-mashin-orel': 'Орле',
+  'remont-stiralnyh-mashin-petrozavodsk': 'Петрозаводске',
+  'remont-stiralnyh-mashin-petropavlovsk-kamchatskiy': 'Петропавловске-Камчатском',
+  'remont-stiralnyh-mashin-salehard': 'Салехарде',
+  'remont-stiralnyh-mashin-simferopol': 'Симферополе',
+  'remont-stiralnyh-mashin-tuapse': 'Туапсе',
+  'remont-stiralnyh-mashin-yoshkar-ola': 'Йошкар-Оле',
+  'remont-stiralnyh-mashin-ulyanovsk': 'Ульяновске',
+  'remont-stiralnyh-mashin-nizhnevartovsk': 'Нижневартовске',
+  'remont-stiralnyh-mashin-surgut': 'Сургуте',
+  'remont-stiralnyh-mashin-novyiy-urengoy': 'Новом Уренгое',
+  'remont-stiralnyh-mashin-murmansk': 'Мурманске',
+  'remont-stiralnyh-mashin-arhangelsk': 'Архангельске',
+  'remont-stiralnyh-mashin-velikiy-novgorod': 'Великом Новгороде',
+  'remont-stiralnyh-mashin-pskov': 'Пскове',
+  'remont-stiralnyh-mashin-tihvin': 'Тихвине',
+  'remont-stiralnyh-mashin-voskresensk': 'Воскресенске',
+  'remont-stiralnyh-mashin-zarechnyiy': 'Заречном',
+  'remont-stiralnyh-mashin-gus-zheleznyiy': 'Гусь-Железном',
+  'remont-stiralnyh-mashin-shuya': 'Шуе',
+  'remont-stiralnyh-mashin-yelets': 'Ельце',
+  'remont-stiralnyh-mashin-novouralsk': 'Новоуральске',
+  'remont-stiralnyh-mashin-seversk': 'Северске',
+  'remont-stiralnyh-mashin-zelenodolsk': 'Зеленодольске',
+  'remont-stiralnyh-mashin-gavrilov-posad': 'Гавриловом Посаде',
+  'remont-stiralnyh-mashin-pereslavl-zyulevskyiy': 'Переславле-Залесском',
+  'remont-stiralnyh-mashin-lyubertsy-2': 'Люберцах-2',
+  'remont-stiralnyh-mashin-ruza': 'Рузе',
+  'remont-stiralnyh-mashin-taldom': 'Талдоме',
+  'remont-stiralnyh-mashin-dubovka': 'Дубовке',
+  'remont-stiralnyh-mashin-nizhniy-tagil': 'Нижнем Тагиле',
+  'remont-stiralnyh-mashin-pervouralsk': 'Первоуральске',
+  'remont-stiralnyh-mashin-serov': 'Серове',
+  'remont-stiralnyh-mashin-asbest': 'Асбесте',
+  'remont-stiralnyh-mashin-novomoskovsk': 'Новомосковске',
+  'remont-stiralnyh-mashin-uzlovaya': 'Узловой',
+  'remont-stiralnyh-mashin-novotroitsk': 'Новотроицке',
+  'remont-stiralnyh-mashin-or-sk': 'Орске',
+  'remont-stiralnyh-mashin-gubkin': 'Губкине',
+  'remont-stiralnyh-mashin-staryiy-oskol': 'Старом Осколе',
+  'remont-stiralnyh-mashin-bryansk': 'Брянске',
+  'remont-stiralnyh-mashin-belgorod': 'Белгороде',
+  'remont-stiralnyh-mashin-armavir': 'Армавире',
+  'remont-stiralnyh-mashin-novorossiysk': 'Новороссийске',
+  'remont-stiralnyh-mashin-anapa': 'Анапе',
+  'remont-stiralnyh-mashin-volzhskiy': 'Волжском',
+  'remont-stiralnyh-mashin-engels': 'Энгельсе',
+  'remont-stiralnyh-mashin-zhigulevsk': 'Жигулёвске',
+  'remont-stiralnyh-mashin-tchaikovsky': 'Чайковском',
+  'remont-stiralnyh-mashin-berdsk': 'Бердске',
+  'remont-stiralnyh-mashin-velikiy-ustyug': 'Великом Устьюге',
 };
+
+// Настоящий предлог «в»/«во» для подстановки в «в/во <городе>».
+// Во — перед словами, начинающимися на «В» + согласную (владивостоке, владимире,
+// владикавказе). Перед гласной и остальными согласными — «в» (в Москве, в Волгограде,
+// в Анапе).
+function cityPreposition(cityNameOrSlug) {
+  const name = cityPrepositional[cityNameOrSlug] || cityNameOrSlug;
+  return /^[Вв][бвгджзклмнпрстфхцчшщ]/i.test(name) ? 'во' : 'в';
+}
+
+// Предложный падеж города по его слагу (для «в/во <городе>» в хлебных крошках,
+// подзаголовках, карточках перелинковки и футере).
+function cityPrepositionalOf(slug, fallbackName) {
+  return cityPrepositional[slug] || fallbackName || slug;
+}
 
 // ---------------------------------------------------------------------------
 // Районы городов для региональных страниц.
@@ -562,7 +712,11 @@ function buildSeoLinks(prefix) {
   const parts = ['<strong>Города и частые поломки:</strong><br>'];
   crossCitySlugs.forEach(s => {
     const c = cityByName.get(s);
-    if (c) parts.push(`<a href="${prefix}${s}.html">Ремонт стиральных машин в ${c}</a>`);
+    if (c) {
+      const prep = cityPrepositionalOf(s, c);
+      const prepPrep = cityPreposition(prep);
+      parts.push(`<a href="${prefix}${s}.html">Ремонт стиральных машин ${prepPrep} ${prep}</a>`);
+    }
   });
   crossFaultSlugs.forEach(s => {
     const t = faultBySlug.get(s);
@@ -1074,16 +1228,14 @@ function buildHero(h1Text, opts = {}) {
     })
     .join('\n');
 
-  // Чипсы всех категорий: каждая в своей панели data-category; показана только активная
-  const allChipsHtml = categories
-    .map((c) => {
-      const show = c.key === activeKey ? '' : ' style="display:none;"';
-      const chips = c.chips
-        .map((ch, i) => `                                <div class="chip" onclick="selectProblem('${esc(ch)}')">${c.icons[i] || '🔧'} ${esc(ch)}</div>`)
-        .join('\n');
-      return `                        <div class="quiz-chips" id="quiz-chips-${esc(c.key)}" data-category="${esc(c.key)}"${show}>\n${chips}\n                        </div>`;
-    })
+  // Чипсы только активной категории (один чистый интерактивный блок,
+  // синхронизированный с .category-tabs). Остальные панели создаются
+  // клиентом в setCategory при переключении вкладки.
+  const activeCategoryForChips = categories.find((c) => c.key === activeKey) || categories[0];
+  const activeChips = activeCategoryForChips.chips
+    .map((ch, i) => `                                <div class="chip" onclick="selectProblem('${esc(ch)}')">${activeCategoryForChips.icons[i] || '🔧'} ${esc(ch)}</div>`)
     .join('\n');
+  const allChipsHtml = `                        <div class="quiz-chips" id="quiz-chips-${esc(activeKey)}" data-category="${esc(activeKey)}">\n${activeChips}\n                        </div>`;
 
   const selectOptions = (opts.formSelect || activeCategory.formSelect || ['Стиральная машина', 'Посудомоечная машина'])
     .map((o) => `                                <option>${esc(o)}</option>`)
@@ -1237,13 +1389,17 @@ ${allChipsHtml}
         if (!match) return;
         var nominative = match.nominative;
         var prepositional = match.prepositional;
+        function cityPreposition(name) {
+            return /^[Вв][бвгджзклмнпрстфхцчшщ]/i.test(name) ? 'во' : 'в';
+        }
+        var prep = cityPreposition(prepositional);
         // Подзаголовок
         var sub = document.getElementById('city-subtitle');
-        if (sub) { sub.style.display = ''; sub.textContent = 'Выезд мастера в ' + nominative + ' на день обращения.'; }
+        if (sub) { sub.style.display = ''; sub.textContent = 'Выезд мастера ' + prep + ' ' + prepositional + ' на день обращения.'; }
         // Блок выбранной задачи над формой
         var pb = document.getElementById('city-problem-block');
         var pt = document.getElementById('city-problem-title');
-        if (pb && pt) { pb.style.display = ''; pt.textContent = 'Выбрана задача: ремонт бытовой техники в ' + nominative + '.'; }
+        if (pb && pt) { pb.style.display = ''; pt.textContent = 'Выбрана задача: ремонт бытовой техники ' + prep + ' ' + prepositional + '.'; }
         // Скрытое поле формы (если есть)
         var hf = document.getElementById('city-hidden-field');
         if (hf) hf.value = nominative;
@@ -1335,7 +1491,7 @@ function buildFooter(linkPrefix, seoLinksHtml, ctx = {}) {
             <div class="footer-grid">
                 <div class="footer-col">
                     <h4>РемСтирМастер</h4>
-                    <p>Профессиональный частный ремонт стиральных машин на дому. Быстро, качественно, с гарантией до 2 лет.</p>
+                    <p>Профессиональный ремонт бытовой техники на дому: стиральные машины, холодильники, посудомоечные машины, электрика, сантехника, мастер на час. Быстро, качественно, с гарантией до 2 лет.</p>
                 </div>
                 <div class="footer-col">
                     <h4>Города выезда</h4>
@@ -1656,11 +1812,13 @@ function writePage(dir, slug, { title, description, h1, ctx = {}, chips, formSel
 // Мульти-офферная сетка: 72 города РФ × 4 категории услуг
 // ---------------------------------------------------------------------------
 
-function buildOfferCrossLinks(slug, cityName, group) {
+function buildOfferCrossLinks(slug, citySlug, cityName, group) {
+  const prep = cityPrepositionalOf(citySlug, cityName);
+  const prepPrep = cityPreposition(prep);
   const links = Object.entries(offers)
-    .map(([key, o]) => `<a href="${slug}.html">${esc(o.title)} в ${esc(cityName)}</a>`)
+    .map(([key, o]) => `<a href="${slug}.html">${esc(o.title)} ${prepPrep} ${prep}</a>`)
     .join(' • ');
-  return `<strong>Услуги в городе ${esc(cityName)}:</strong><br>${links}`;
+  return `<strong>Услуги ${prepPrep} ${prep}:</strong><br>${links}`;
 }
 
 for (const [citySlug, cityName] of ruCities) {
@@ -1678,7 +1836,7 @@ for (const [citySlug, cityName] of ruCities) {
             ${visitTimeHtml}
             ${problemBlockHtml}
         </div>`;
-    const crossLinks = buildOfferCrossLinks(slug, cityName, categoryKey);
+    const crossLinks = buildOfferCrossLinks(slug, citySlug, cityName, categoryKey);
     const seoLinks = crossLinks + ' • ' + buildSeoLinks('./');
     const brandsHtml = categoryKey === 'washing-machines' ? undefined : null;
     writePage(PAGES_DIR, slug, {
