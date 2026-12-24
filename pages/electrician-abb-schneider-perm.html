@@ -4,12 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <script type="text/javascript">
-       (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-       m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0];
-       k.async=1;k.src=r;a.parentNode.insertBefore(k,a)})(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "115295164", "ym");
        ym(115295164, "init", { ssr: true, webvisor: true, clickmap: true, accurateTrackBounce: true, trackLinks: true });
     </script>
-    <noscript><div><img src="https://mc.yandex.ru/watch/115295164" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
+    
     <title>Электрика ABB / Schneider Electric — выбивает автомат или УЗО в Перми на дому - цены, вызвать мастера | РемСтирМастер</title>
     <meta name="description" content="Ремонт бытовой техники на дому Работаем в Перми: выезд за 40 минут, гарантия до 2 лет.">
     <link rel="canonical" href="https://rem-stir-master.github.io/pages/electrician-abb-schneider-perm.html">
@@ -568,6 +565,31 @@
                     </div>
                 </div>
 
+                <!-- Short hot lead form on first screen (phone + city + task) -->
+                <div id="leadFormHero" style="margin-top:30px;background:var(--card-bg;border:1px solid var(--border);border-radius:var(--radius);padding:24px;">
+                    <div class="section-title" style="text-align:center;margin-bottom:20px;">Заявка на выезд мастера</div>
+                    <form id="heroLeadForm" style="max-width:600px;margin:0 auto;">
+                        <input type="hidden" id="heroLeadCity" name="city" value="">
+                        <input type="hidden" id="heroLeadNiche" name="niche" value="">
+                        <input type="hidden" id="heroLeadIssue" name="issue" value="">
+                        <div style="margin-bottom:16px;">
+                            <input id="heroLeadPhone" type="tel" name="phone" placeholder="+7 (___) ___-__-__" required style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:8px;border:1px solid #CBD5E1;border-radius:10px;font-size:15px;">
+                        </div>
+                        <div style="margin-bottom:16px;">
+                            <select id="heroLeadTask" name="task" style="width:100%;box-sizing:border-box;padding:12px 14px;margin-bottom:8px;border:1px solid #CBD5E1;border-radius:10px;font-size:15px;">
+                                <option value="">Выберите задачу</option>
+                                <option value="Не сливает воду">Не сливает воду</option>
+                                <option value="Не греет воду">Не греет воду</option>
+                                <option value="Гремит при отжиме">Гремит при отжиме</option>
+                                <option value="Течет стиральная машина">Течет стиральная машина</option>
+                                <option value="Стиральная машина бьет током">Стиральная машина бьет током</option>
+                            </select>
+                        </div>
+                        <button type="submit" style="width:100%;padding:14px;border:none;border-radius:10px;background:#2563EB;color:#fff;font-size:16px;font-weight:700;cursor:pointer;">Отправить заявку →</button>
+                        <div id="heroLeadStatus" style="margin-top:10px;font-size:14px;color:#059669;font-weight:600;display:none;"></div>
+                    </form>
+                </div>
+
                 <div id="formAnchor">
                     <div class="form-card">
                         <h3>Узнать точную цену за 2 минуты</h3>
@@ -691,6 +713,72 @@
         // Скрытое поле формы (если есть)
         var hf = document.getElementById('city-hidden-field');
         if (hf) hf.value = nominative;
+    })();
+
+    // ---- Поддержка ?niche= и ?issue= с безопасной подменой текста (textContent-only) ----
+    (function() {
+        // Безопасное извлечение параметра URL (только slug: lowercase letters, digits, hyphens)
+        function getUrlParam(paramName) {
+          try {
+            var params = new URLSearchParams(window.location.search);
+            var raw = params.get(paramName);
+            if (!raw) return null;
+            var v = raw.trim().toLowerCase();
+            // Only allow slugs: lowercase letters, digits, hyphens
+            if (!/^[a-z0-9-]+$/.test(v)) return null;
+            return v;
+          } catch (e) {
+            return null;
+          }
+        }
+        // Безопасный словарь разрешенных ключей (совпадает с серверной конфигурацией)
+        var NicheDict = {"washing_machines":true,"household_appliances":true,"electrician":true,"handyman":true,"ne-slivaet-vodu":true,"ne-greet-vodu":true,"gremit-pri-otzhime":true,"techet_vodu":true,"byt_tokom":true};
+        function isKnownKey(key) { return !!NicheDict[key]; }
+        // Извлекаем параметры
+        var nicheParam = getUrlParam('niche');
+        var issueParam = getUrlParam('issue');
+        // Обработка ?niche=
+        if (nicheParam && isKnownKey(nicheParam)) {
+            // Подставить в H1 (если есть элемент)
+            var h1 = document.querySelector('h1');
+            if (h1) { h1.textContent = nicheParam; }
+            // Подставить в короткий подзаголовок (city-subtitle)
+            var sub = document.getElementById('city-subtitle');
+            if (sub) { sub.style.display = ''; sub.textContent = 'Выезд мастера на ' + nicheParam + '.'; }
+            // Подставить в блок задачи над формой
+            var pb = document.getElementById('city-problem-block');
+            var pt = document.getElementById('city-problem-title');
+            if (pb && pt) { pb.style.display = ''; pt.textContent = 'Выбрана задача: ' + nicheParam + '.'; }
+            // Подставить тему в скрытое поле формы (если есть)
+            var hf = document.getElementById('city-hidden-field');
+            if (hf) { hf.value = nicheParam; }
+            // Подставить в чпоки (первые 3 активных)
+            var chips = document.querySelectorAll('.chip');
+            chips.forEach(function(chip, idx) {
+                if (idx < 3) { chip.textContent = nicheParam + ': ' + chip.textContent.trim().slice(nicheParam.length + 1); }
+            });
+        }
+        // Обработка ?issue=
+        if (issueParam && isKnownKey(issueParam)) {
+            // Подставить в H1 (если есть элемент)
+            var h1 = document.querySelector('h1');
+            if (h1) { h1.textContent = issueParam; }
+            // Подставить в короткий подзаголовок (city-subtitle)
+            var sub = document.getElementById('city-subtitle');
+            if (sub) { sub.style.display = ''; sub.textContent = 'Выезд мастера на ' + issueParam + '.'; }
+            // Подставить в блок задачи над формой
+            var pb = document.getElementById('city-problem-block');
+            var pt = document.getElementById('city-problem-title');
+            if (pb && pt) { pb.style.display = ''; pt.textContent = 'Выбрана задача: ' + issueParam + '.'; }
+            // Подставить тему в скрытое поле формы (если есть)
+            var hf = document.getElementById('city-hidden-field');
+            if (hf) { hf.value = issueParam; }
+            // Подставить в чпоки (первые 3 активных)
+            var chips = document.querySelectorAll('.chip');
+            chips.forEach(function(chip, idx) {
+                if (idx < 3) { chip.textContent = issueParam + ': ' + chip.textContent.trim().slice(issueParam.length + 1); }
+            });
+        }
     })();
 
     window.setCategory = function(key) {
