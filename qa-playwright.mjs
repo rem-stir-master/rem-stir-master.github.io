@@ -26,6 +26,10 @@ for (const { name, url } of pages) {
     }
   });
 
+  // Блокируем внешние счётчики/виджеты: тест проверяет только наш код (в sandbox
+  // сети нет, и асинхронные ответы внешних скриптов дают нестабильные результаты).
+  await page.route('**://mc.yandex.ru/**', (r) => r.abort());
+  await page.route('**://lk.newapi.ru/**', (r) => r.abort());
   await page.goto(url, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(1500);
 
@@ -34,7 +38,11 @@ for (const { name, url } of pages) {
     const chipLists = document.querySelectorAll('.quiz-chips').length;
     const activeTab = document.querySelector('.category-tab.active')?.getAttribute('data-category') || null;
     const formContainers = document.querySelectorAll('[id^="sltop_form_placeholder_"]').length;
-    return { forms, chipLists, activeTab, formContainers };
+    // Формы внешних счётчиков (Яндекс.Метрика: form-action.yandex.ru / id ym-*) — не наши формы заявки.
+    const metrikaForms = Array.from(document.querySelectorAll('form')).filter(
+      (f) => (f.id && f.id.indexOf('ym-') === 0) || /yandex\.ru/.test(f.getAttribute('action') || '')
+    ).length;
+    return { forms, metrikaForms, chipLists, activeTab, formContainers };
   });
 
   // FAQ interaction: first details item open/close/arrow.
@@ -62,7 +70,8 @@ for (const { name, url } of pages) {
   console.log(`  FAQ arrow turned: ${rot}`);
   console.log(`  page errors: ${JSON.stringify(pageErrors)}`);
 
-  if (report.forms !== 1) errors.push(`${name}: expected 1 <form>, got ${report.forms}`);
+  const ownForms = report.forms - report.metrikaForms;
+  if (ownForms !== 1) errors.push(`${name}: expected 1 own <form>, got ${ownForms} (total ${report.forms}, metrika ${report.metrikaForms})`);
   if (report.chipLists !== 1) errors.push(`${name}: expected 1 chip list, got ${report.chipLists}`);
   if (report.formContainers !== 1) errors.push(`${name}: expected 1 form container, got ${report.formContainers}`);
   if (name === 'index.html' && report.activeTab !== 'all') errors.push(`${name}: expected active tab 'all', got ${report.activeTab}`);

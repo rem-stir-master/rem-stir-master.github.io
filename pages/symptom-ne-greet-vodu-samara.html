@@ -2,10 +2,15 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <script type="text/javascript">
-       ym(115295164, "init", { ssr: true, webvisor: true, clickmap: true, accurateTrackBounce: true, trackLinks: true });
+       window.ym = window.ym || function(){(window.ym.a = window.ym.a || []).push(arguments);};
+       window.ym.l = 1*new Date();
+       window.ym(115295164, "init", { ssr: true, webvisor: true, clickmap: true, accurateTrackBounce: true, trackLinks: true });
+       (function(){var e=document,t=e.createElement("script");t.async=1;t.src="https://mc.yandex.ru/metrika/tag.js";
+       var n=e.getElementsByTagName("script")[0];if(n&&n.parentNode){n.parentNode.insertBefore(t,n);}else{e.head.appendChild(t);}})();
     </script>
+    <noscript><div><img src="https://mc.yandex.ru/watch/115295164" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
     
     <title>Стиральная машина не греет воду в Самаре на дому - цены, вызвать мастера | РемСтирМастер</title>
     <meta name="description" content="Ремонт бытовой техники на дому Работаем в Самаре: выезд за 40 минут, гарантия до 2 лет.">
@@ -335,9 +340,10 @@
         --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-    body { background-color: var(--bg); color: var(--text); line-height: 1.6; }
+    html, body { overflow-x: clip; max-width: 100%; }
+    body { background-color: var(--bg); color: var(--text); line-height: 1.6; padding-top: 84px; }
 
-    header { background: #FFFFFF; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1000; box-shadow: 0 1px 3px rgba(0,0,0,0.02); }
+    header { background: #FFFFFF; border-bottom: 1px solid var(--border); position: fixed; top: 0; left: 0; right: 0; z-index: 1000; box-shadow: 0 1px 3px rgba(0,0,0,0.02); max-height: 100dvh; overflow: visible; }
     .header-container { max-width: 1200px; margin: 0 auto; padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; }
     .logo-area { display: flex; align-items: center; gap: 12px; text-decoration: none; }
     .logo-icon { width: 42px; height: 42px; background: var(--primary); border-radius: 10px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 22px; box-shadow: 0 4px 10px rgba(37,99,235,0.3); }
@@ -383,6 +389,10 @@
 
     #formAnchor { scroll-margin-top: 90px; }
     .form-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 30px; box-shadow: 0 10px 25px -5px rgba(0,0,0,0.05), 0 8px 10px -6px rgba(0,0,0,0.05); position: sticky; top: 90px; }
+    @media(max-width: 500px) {
+        .prices-table { display: block; overflow-x: auto !important; }
+        .seo-links a { overflow-wrap: anywhere; }
+    }
     .form-card h3 { font-size: 1.35rem; font-weight: 700; margin-bottom: 10px; color: var(--text); }
     .form-card p { font-size: 0.9rem; color: var(--muted); margin-bottom: 20px; }
 
